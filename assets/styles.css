@@ -1,7 +1,4 @@
-/* ==========================================================================
-   0xksadev.github.io - portfolio styles
-   No external fonts or assets. Theme via [data-theme="light" | "dark"].
-   ========================================================================== */
+/* site styles, theme via [data-theme="light" | "dark"] */
 
 :root,
 html[data-theme="dark"] {
