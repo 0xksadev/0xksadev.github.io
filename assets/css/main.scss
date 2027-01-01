@@ -156,7 +156,7 @@ blockquote { border-left-color: var(--ks-pink); color: var(--ks-muted); }
 .author__urls li[itemprop="homeLocation"] { margin-bottom: 0.2em; }
 .author__urls li,
 .author__urls a { display: flex; align-items: center; line-height: 1; }
-.author__urls a { gap: 0.55em; }
+.author__urls a { gap: 0.55em; margin: 0; padding: 0; }  /* theme gives every link but the last a bottom margin */
 .author__urls li > i,
 .author__urls a i {
   display: inline-flex;
