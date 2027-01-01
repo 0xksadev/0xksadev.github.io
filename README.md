@@ -11,7 +11,7 @@ Built with [Jekyll](https://jekyllrb.com/) and the [Minimal Mistakes](https://ma
 ├── _config.yml               # site settings, sidebar profile, social links, plugins
 ├── _data/navigation.yml      # top navigation
 ├── _posts/                   # one post per write-up (summary + link to Medium)
-├── _pages/                   # about, projects, posts/categories/tags archives, 404
+├── _pages/                   # about, posts/categories/tags archives, 404
 ├── _includes/head/custom.html# favicon + Google Fonts
 ├── assets/css/main.scss      # skin overrides (neon green on graphite)
 ├── assets/favicon.svg

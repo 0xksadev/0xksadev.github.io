@@ -160,27 +160,6 @@ blockquote { border-left-color: var(--ks-pink); color: var(--ks-muted); }
 .page__footer-follow .social-icons a { color: var(--ks-muted); }
 .page__footer-follow .social-icons a:hover { color: var(--ks-green); }
 
-/* projects grid */
-.repo-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 1em;
-  margin: 1.5em 0;
-}
-.repo-card {
-  display: block;
-  background: var(--ks-surface);
-  border: 1px solid $border-color;
-  padding: 1em 1.2em;
-  color: $text-color !important;
-  text-decoration: none !important;
-  transition: border-color 0.15s, transform 0.15s;
-}
-.repo-card:hover { border-color: var(--ks-green); transform: translateY(-2px); }
-.repo-card strong { display: block; font-family: $monospace; color: var(--ks-green); }
-.repo-card span { display: block; font-size: 0.85em; color: var(--ks-muted); margin-top: 0.4em; }
-.repo-card em { display: block; font-family: $monospace; font-style: normal; font-size: 0.72em; color: var(--ks-pink); margin-top: 0.8em; }
-
 /* social links: icons only (labels stay for screen readers) */
 .author__urls-wrapper .btn { display: none; }
 .author__urls-wrapper .author__urls {
