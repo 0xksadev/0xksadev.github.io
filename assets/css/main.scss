@@ -211,6 +211,7 @@ blockquote { border-left-color: var(--ks-pink); color: var(--ks-muted); }
     font-size: 0.85rem;
   }
   .author__urls li[itemprop="homeLocation"] { flex-basis: 100%; margin: 0; }
+  .author__urls a i { font-size: 1.75em; }
 }
 
 @media (max-width: 480px) {
