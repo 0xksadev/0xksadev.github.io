@@ -213,3 +213,6 @@ blockquote { border-left-color: var(--ks-pink); color: var(--ks-muted); }
 .page__footer-follow .social-icons li a { font-size: 0; }
 .page__footer-follow .social-icons li a i { font-size: 1.15rem; }
 .page__footer-follow .social-icons li { margin-right: 0.9em; }
+
+/* Font Awesome 7 draws the Medium logo wider than the fixed-width box */
+.fa-medium.fa-fw { --fa-width: auto; overflow: visible; }
