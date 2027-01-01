@@ -10,10 +10,11 @@ Built with [Jekyll](https://jekyllrb.com/) and the [Minimal Mistakes](https://ma
 .
 ├── _config.yml               # site settings, sidebar profile, social links, plugins
 ├── _data/navigation.yml      # top navigation
-├── _posts/                   # one post per write-up (summary + link to Medium)
+├── _posts/                   # full write-ups, served at /blog/<slug>/ (migrated from Medium)
 ├── _pages/                   # about, posts/categories/tags archives, 404
 ├── _includes/                # head/custom.html (fonts), author-profile + footer overrides (icon-only links)
 ├── assets/css/main.scss      # skin overrides (neon green on graphite)
+├── assets/images/posts/      # post images, one folder per post
 ├── assets/favicon.svg
 ├── index.html                # home: paginated recent posts
 └── robots.txt
@@ -32,7 +33,7 @@ tags: [idor, api-security]
 ---
 ```
 
-Then a short summary and a `[Read the full write-up on Medium](...){: .btn .btn--primary}` button.
+Then the article in Markdown. Wrap the body in `{% raw %}` / `{% endraw %}` so payloads or JSON containing `{{` are not treated as Liquid, and put images in a folder under `assets/images/posts/`.
 
 ## Local preview
 
