@@ -63,8 +63,6 @@ body {
   text-transform: none;
   letter-spacing: 0;
 }
-.greedy-nav .site-title::before { content: "["; color: var(--ks-muted); margin-right: 2px; }
-.greedy-nav .site-title::after { content: "]"; color: var(--ks-muted); margin-left: 2px; }
 .greedy-nav .site-subtitle {
   font-family: $monospace;
   color: var(--ks-muted);
@@ -113,7 +111,7 @@ body {
 
 /* post list */
 .archive__item-title { font-family: $header-font-family; font-weight: 600; }
-.archive__item-title a { color: $text-color; }
+.archive__item-title a { color: $text-color; text-decoration: none; }
 .archive__item-title a:hover { color: var(--ks-green); text-decoration: none; }
 .archive__item-excerpt { color: var(--ks-muted); }
 .list__item .archive__item {

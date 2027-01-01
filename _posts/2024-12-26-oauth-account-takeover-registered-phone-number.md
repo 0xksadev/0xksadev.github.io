@@ -1,7 +1,6 @@
 ---
 title: "Account Takeover by Linking OAuth Account to an Already-Registered Phone Number"
 excerpt: "After Google sign-in, phone verification accepted a number that already belonged to another user. How that gap in OAuth onboarding turned into account takeover."
-link: https://0xksadev.medium.com/bypass-verification-in-oauth-flaw-can-lead-account-takeover-310e7aae5fa9
 categories:
   - bug-bounty
 tags:

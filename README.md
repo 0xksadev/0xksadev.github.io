@@ -27,7 +27,6 @@ Create `_posts/YYYY-MM-DD-slug.md`:
 ---
 title: "Post title"
 excerpt: "One or two sentences shown in the post list."
-link: https://0xksadev.medium.com/...   # list title links straight to Medium
 categories: [bug-bounty]
 tags: [idor, api-security]
 ---

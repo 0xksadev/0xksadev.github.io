@@ -1,7 +1,6 @@
 ---
 title: "Response Manipulation Leads to Privilege Escalation in Supplier Registration Portal"
 excerpt: "A low-privileged supplier account could reach the internal \"invite prospect supplier\" feature, invite any email address and mint temporary credentials for the registration workflow and E-Tender portal."
-link: https://0xksadev.medium.com/response-manipulation-leads-to-privilege-escalation-in-supplier-registration-portal-4d66a0d2f603
 categories:
   - bug-bounty
 tags:
