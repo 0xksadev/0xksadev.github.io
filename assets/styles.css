@@ -152,11 +152,12 @@ h1, h2, h3 { font-family: var(--font-head); line-height: 1.2; margin: 0; }
 .avatar-wrap { width: 112px; height: 112px; margin-bottom: 16px; position: relative; }
 .avatar-wrap::after {
   content: ""; position: absolute; inset: -5px;
-  border: 1px dashed var(--primary); opacity: .6;
+  border: 1px dashed var(--primary); border-radius: 50%; opacity: .6;
 }
 .avatar, .avatar-fallback {
   width: 112px; height: 112px; object-fit: cover;
   background: var(--surface-2);
+  border-radius: 50%;
   filter: grayscale(.25) contrast(1.05);
 }
 .avatar-fallback {
