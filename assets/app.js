@@ -1,62 +1,24 @@
-/* 0xksadev.github.io - small progressive-enhancement script.
+/* 0xksadev.github.io — small progressive-enhancement script.
    No dependencies, no network calls, no tracking. */
 
 (function () {
   "use strict";
 
-  /* Site-wide social links.
-     Twitter/X is hidden while empty. To enable it, set e.g.
-     twitter: "https://x.com/yourhandle" and redeploy. */
-  var SITE_CONFIG = {
-    linkedin: "https://www.linkedin.com/in/kevinsahala/",
-    twitter: ""
-  };
-
-  function applySocialLinks() {
-    var links = document.querySelectorAll("[data-social]");
-    links.forEach(function (link) {
-      var key = link.getAttribute("data-social");
-      if (key === "linkedin" && SITE_CONFIG.linkedin) {
-        link.href = SITE_CONFIG.linkedin;
-      }
-      if (key === "twitter") {
-        if (SITE_CONFIG.twitter) {
-          link.href = SITE_CONFIG.twitter;
-          link.hidden = false;
-        } else {
-          link.hidden = true;
-          link.setAttribute("aria-hidden", "true");
-          link.tabIndex = -1;
-        }
-      }
-    });
-  }
-
   /* Theme toggle (dark default, remembered per browser). */
   function initTheme() {
     var root = document.documentElement;
     var toggle = document.getElementById("theme-toggle");
+    if (!toggle) return;
 
-    function currentTheme() {
-      return root.getAttribute("data-theme") === "light" ? "light" : "dark";
-    }
-
-    function persist(theme) {
+    toggle.addEventListener("click", function () {
+      var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+      root.setAttribute("data-theme", next);
       try {
-        localStorage.setItem("theme", theme);
+        localStorage.setItem("theme", next);
       } catch (e) {
         /* Storage can be blocked; theme still applies for this page view. */
       }
-    }
-
-    if (toggle) {
-      toggle.addEventListener("click", function () {
-        var next = currentTheme() === "dark" ? "light" : "dark";
-        root.setAttribute("data-theme", next);
-        persist(next);
-        toggle.setAttribute("aria-label", next === "dark" ? "Switch to light theme" : "Switch to dark theme");
-      });
-    }
+    });
   }
 
   /* Mobile navigation. */
@@ -75,93 +37,98 @@
     toggle.addEventListener("click", function () {
       setOpen(!nav.classList.contains("is-open"));
     });
-
     nav.querySelectorAll("a").forEach(function (link) {
-      link.addEventListener("click", function () {
-        setOpen(false);
-      });
+      link.addEventListener("click", function () { setOpen(false); });
     });
-
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape") setOpen(false);
     });
-
     document.addEventListener("click", function (event) {
-      if (!nav.classList.contains("is-open")) return;
-      if (!header.contains(event.target)) setOpen(false);
-    });
-
-    window.addEventListener("resize", function () {
-      if (window.innerWidth > 820) setOpen(false);
+      if (nav.classList.contains("is-open") && !header.contains(event.target)) setOpen(false);
     });
   }
 
-  /* Header border on scroll. */
-  function initScrollHeader() {
-    var header = document.getElementById("site-header");
-    if (!header) return;
-    function update() {
-      header.classList.toggle("scrolled", window.scrollY > 8);
+  /* Write-up search + tag filter. Posts are static HTML; this only hides rows. */
+  function initPostFilter() {
+    var input = document.getElementById("post-search");
+    var posts = Array.prototype.slice.call(document.querySelectorAll("#post-list .post"));
+    var buttons = Array.prototype.slice.call(document.querySelectorAll(".tag-btn"));
+    var empty = document.getElementById("empty-state");
+    var reset = document.getElementById("reset-filter");
+    var searchToggle = document.getElementById("search-toggle");
+    if (!input || !posts.length) return;
+
+    var activeTag = "all";
+
+    function apply() {
+      var query = input.value.trim().toLowerCase();
+      var visible = 0;
+      posts.forEach(function (post) {
+        var tags = (post.getAttribute("data-tags") || "").split(" ");
+        var tagOk = activeTag === "all" || tags.indexOf(activeTag) !== -1;
+        var textOk = !query || post.textContent.toLowerCase().indexOf(query) !== -1;
+        post.hidden = !(tagOk && textOk);
+        if (!post.hidden) visible++;
+      });
+      empty.hidden = visible !== 0;
     }
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-  }
 
-  /* Reveal-on-scroll (content stays visible if JS fails). */
-  function initReveal() {
-    var items = document.querySelectorAll(".reveal");
-    if (!items.length) return;
-
-    var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduceMotion || !("IntersectionObserver" in window)) {
-      items.forEach(function (el) { el.classList.add("is-visible"); });
-      return;
+    function setTag(tag) {
+      activeTag = tag;
+      buttons.forEach(function (btn) {
+        var on = btn.getAttribute("data-tag") === tag;
+        btn.classList.toggle("is-active", on);
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      apply();
     }
 
-    document.documentElement.classList.add("js");
+    buttons.forEach(function (btn) {
+      btn.addEventListener("click", function () { setTag(btn.getAttribute("data-tag")); });
+    });
+    input.addEventListener("input", apply);
+    reset.addEventListener("click", function () {
+      input.value = "";
+      setTag("all");
+    });
 
-    var observer = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
-    );
+    function focusSearch() {
+      document.getElementById("writeups").scrollIntoView();
+      input.focus({ preventScroll: true });
+    }
+    if (searchToggle) searchToggle.addEventListener("click", focusSearch);
+    document.addEventListener("keydown", function (event) {
+      var tag = (event.target.tagName || "").toLowerCase();
+      if (event.key === "/" && tag !== "input" && tag !== "textarea") {
+        event.preventDefault();
+        focusSearch();
+      }
+    });
 
-    items.forEach(function (el) { observer.observe(el); });
+    setTag("all");
   }
 
   /* Highlight the nav link for the section currently in view. */
   function initScrollSpy() {
     if (!("IntersectionObserver" in window)) return;
-    var nav = document.getElementById("primary-nav");
-    if (!nav) return;
-    var links = Array.prototype.slice.call(nav.querySelectorAll("a[href^='#']"));
+    var links = Array.prototype.slice.call(document.querySelectorAll("#primary-nav a[href^='#']"));
     var map = {};
     links.forEach(function (link) {
-      var id = link.getAttribute("href").slice(1);
-      var section = document.getElementById(id);
-      if (section) map[id] = link;
+      var section = document.getElementById(link.getAttribute("href").slice(1));
+      if (section) map[section.id] = link;
     });
-    var sections = Object.keys(map).map(function (id) { return document.getElementById(id); }).filter(Boolean);
-    if (!sections.length) return;
 
     var observer = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (entry) {
           if (!entry.isIntersecting) return;
           links.forEach(function (link) { link.classList.remove("is-active"); });
-          var active = map[entry.target.id];
-          if (active) active.classList.add("is-active");
+          map[entry.target.id].classList.add("is-active");
         });
       },
       { rootMargin: "-35% 0px -55% 0px", threshold: 0 }
     );
-    sections.forEach(function (section) { observer.observe(section); });
+    Object.keys(map).forEach(function (id) { observer.observe(document.getElementById(id)); });
   }
 
   function initYear() {
@@ -170,11 +137,9 @@
   }
 
   function init() {
-    applySocialLinks();
     initTheme();
     initNav();
-    initScrollHeader();
-    initReveal();
+    initPostFilter();
     initScrollSpy();
     initYear();
   }
