@@ -160,8 +160,7 @@ blockquote { border-left-color: var(--ks-pink); color: var(--ks-muted); }
 .page__footer-follow .social-icons a { color: var(--ks-muted); }
 .page__footer-follow .social-icons a:hover { color: var(--ks-green); }
 
-/* social links: icons only (labels stay for screen readers) */
-.author__urls-wrapper .btn { display: none; }
+/* social links: icons only */
 .author__urls-wrapper .author__urls {
   display: flex;
   flex-wrap: wrap;
@@ -178,18 +177,9 @@ blockquote { border-left-color: var(--ks-pink); color: var(--ks-muted); }
 .author__urls-wrapper .author__urls::after { display: none; }
 .author__urls li { margin: 0; white-space: nowrap; }
 .author__urls li[itemprop="homeLocation"] { flex-basis: 100%; margin-bottom: 0.3em; }
-.author__urls a .label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
 .author__urls a i { font-size: 1.35em; }
 .author__urls a:hover i { color: var(--ks-green); }
 
-.page__footer-follow .social-icons li a { font-size: 0; }
 .page__footer-follow .social-icons li a i { font-size: 1.15rem; }
 .page__footer-follow .social-icons li { margin-right: 0.9em; }
 

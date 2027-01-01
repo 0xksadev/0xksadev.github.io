@@ -12,7 +12,7 @@ Built with [Jekyll](https://jekyllrb.com/) and the [Minimal Mistakes](https://ma
 ├── _data/navigation.yml      # top navigation
 ├── _posts/                   # one post per write-up (summary + link to Medium)
 ├── _pages/                   # about, posts/categories/tags archives, 404
-├── _includes/head/custom.html# favicon + Google Fonts
+├── _includes/                # head/custom.html (fonts), author-profile + footer overrides (icon-only links)
 ├── assets/css/main.scss      # skin overrides (neon green on graphite)
 ├── assets/favicon.svg
 ├── index.html                # home: paginated recent posts
