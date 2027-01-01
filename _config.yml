@@ -28,7 +28,6 @@ social:
     - "https://www.linkedin.com/in/kevinsahala/"
     - "https://x.com/0xksadev"
     - "https://github.com/0xksadev"
-    - "https://medium.com/@0xksadev"
 
 # Sidebar profile ----------------------------------------------------------
 author:
@@ -46,9 +45,6 @@ author:
     - label: "GitHub"
       icon: "fab fa-fw fa-github"
       url: "https://github.com/0xksadev"
-    - label: "Medium"
-      icon: "fab fa-fw fa-medium"
-      url: "https://medium.com/@0xksadev"
 
 footer:
   links:
@@ -61,9 +57,6 @@ footer:
     - label: "GitHub"
       icon: "fab fa-fw fa-github"
       url: "https://github.com/0xksadev"
-    - label: "Medium"
-      icon: "fab fa-fw fa-medium"
-      url: "https://medium.com/@0xksadev"
 
 # Reading files -------------------------------------------------------------
 include:
