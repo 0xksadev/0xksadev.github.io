@@ -1,0 +1,149 @@
+# Site settings -----------------------------------------------------------
+remote_theme: "mmistakes/minimal-mistakes@4.28.1"
+minimal_mistakes_skin: "dark"
+
+locale: "en-US"
+title: "0xksadev"
+title_separator: "·"
+subtitle: "break · build · write"
+name: "Kevin Sahala"
+description: "Bug bounty write-ups and open-source security tooling by Kevin Sahala (0xksadev), security engineer in Jakarta."
+url: "https://0xksadev.github.io"
+baseurl: ""
+repository: "0xksadev/0xksadev.github.io"
+logo: "/assets/favicon.svg"
+og_image: "https://github.com/0xksadev.png?size=400"
+words_per_minute: 200
+search: true
+search_full_content: true
+search_provider: lunr
+
+twitter:
+  username: "0xksadev"
+
+social:
+  type: Person
+  name: "Kevin Sahala"
+  links:
+    - "https://www.linkedin.com/in/kevinsahala/"
+    - "https://x.com/0xksadev"
+    - "https://github.com/0xksadev"
+    - "https://medium.com/@0xksadev"
+
+# Sidebar profile ----------------------------------------------------------
+author:
+  name: "Kevin Sahala"
+  avatar: "https://github.com/0xksadev.png?size=240"
+  bio: "Security engineer. Hunts bugs in web apps and APIs, writes up the findings, and builds the tools that were missing."
+  location: "Jakarta, Indonesia"
+  links:
+    - label: "LinkedIn"
+      icon: "fab fa-fw fa-linkedin"
+      url: "https://www.linkedin.com/in/kevinsahala/"
+    - label: "X"
+      icon: "fab fa-fw fa-x-twitter"
+      url: "https://x.com/0xksadev"
+    - label: "GitHub"
+      icon: "fab fa-fw fa-github"
+      url: "https://github.com/0xksadev"
+    - label: "Medium"
+      icon: "fab fa-fw fa-medium"
+      url: "https://medium.com/@0xksadev"
+
+footer:
+  links:
+    - label: "LinkedIn"
+      icon: "fab fa-fw fa-linkedin"
+      url: "https://www.linkedin.com/in/kevinsahala/"
+    - label: "X"
+      icon: "fab fa-fw fa-x-twitter"
+      url: "https://x.com/0xksadev"
+    - label: "GitHub"
+      icon: "fab fa-fw fa-github"
+      url: "https://github.com/0xksadev"
+    - label: "Medium"
+      icon: "fab fa-fw fa-medium"
+      url: "https://medium.com/@0xksadev"
+
+# Reading files -------------------------------------------------------------
+include:
+  - _pages
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+keep_files:
+  - assets/favicon.svg
+
+# Conversion ----------------------------------------------------------------
+markdown: kramdown
+highlighter: rouge
+lsi: false
+excerpt_separator: "\n\n"
+incremental: false
+
+kramdown:
+  input: GFM
+  hard_wrap: false
+  auto_ids: true
+  footnote_nr: 1
+  entity_output: as_char
+  toc_levels: 1..6
+  smart_quotes: lsquo,rsquo,ldquo,rdquo
+  enable_coderay: false
+
+# Outputting ----------------------------------------------------------------
+permalink: /:categories/:title/
+timezone: Asia/Jakarta
+date_format: "%d %b %Y"
+paginate: 5
+paginate_path: /page:num/
+
+plugins:
+  - jekyll-paginate
+  - jekyll-sitemap
+  - jekyll-gist
+  - jekyll-feed
+  - jekyll-include-cache
+  - jekyll-remote-theme
+
+whitelist:
+  - jekyll-paginate
+  - jekyll-sitemap
+  - jekyll-gist
+  - jekyll-feed
+  - jekyll-include-cache
+  - jekyll-remote-theme
+
+category_archive:
+  type: liquid
+  path: /categories/
+tag_archive:
+  type: liquid
+  path: /tags/
+
+compress_html:
+  clippings: all
+  ignore:
+    envs: development
+
+# Defaults ------------------------------------------------------------------
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: single
+      author_profile: true
+      read_time: false
+      show_date: true
+      comments: false
+      share: true
+      related: true
+  - scope:
+      path: "_pages"
+      type: pages
+    values:
+      layout: single
+      author_profile: true

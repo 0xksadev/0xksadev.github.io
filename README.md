@@ -1,37 +1,51 @@
 # 0xksadev.github.io
 
-Personal portfolio site for **Kevin Sahala** — Security Engineer, Jakarta.
+Personal site for **Kevin Sahala** (0xksadev), security engineer in Jakarta: bug bounty write-ups and security tooling.
 
-Static HTML, CSS and JavaScript with no build step and no trackers. Fonts (Chakra Petch, IBM Plex Sans/Mono) load from Google Fonts. Served by GitHub Pages from the `main` branch.
+Built with [Jekyll](https://jekyllrb.com/) and the [Minimal Mistakes](https://mademistakes.com/work/jekyll-themes/minimal-mistakes/) theme (loaded with `remote_theme`, pinned to 4.28.1). GitHub Pages builds it from the `main` branch, so there is no workflow to maintain.
 
 ## Structure
 
 ```text
 .
-├── index.html          # blog-first page: profile sidebar, Medium write-ups, tools, about
-├── assets/
-│   ├── styles.css      # dark/light theme tokens, responsive layout
-│   ├── app.js          # theme toggle, mobile nav, write-up search + tag filter, scroll spy
-│   └── favicon.svg
-├── robots.txt
-├── sitemap.xml
-└── README.md
+├── _config.yml               # site settings, sidebar profile, social links, plugins
+├── _data/navigation.yml      # top navigation
+├── _posts/                   # one post per write-up (summary + link to Medium)
+├── _pages/                   # about, projects, posts/categories/tags archives, 404
+├── _includes/head/custom.html# favicon + Google Fonts
+├── assets/css/main.scss      # skin overrides (neon green on graphite)
+├── assets/favicon.svg
+├── index.html                # home: paginated recent posts
+└── robots.txt
 ```
 
-## Updating content
+## Adding a write-up
 
-- **Write-ups**: each Medium post is an `<li class="post" data-tags="...">` in `#post-list`. Add a new one at the top, and add a `.tag-btn` for any new tag (update the counts).
-- **Projects**: edit the `.repo-grid` in `#projects`.
-- **Social links**: LinkedIn, X, GitHub and Medium are plain links in the sidebar, the about list and the footer.
-- **Theme**: dark by default, toggle stored in `localStorage`; all colors are CSS custom properties in `assets/styles.css`.
+Create `_posts/YYYY-MM-DD-slug.md`:
+
+```yaml
+---
+title: "Post title"
+excerpt: "One or two sentences shown in the post list."
+link: https://0xksadev.medium.com/...   # list title links straight to Medium
+categories: [bug-bounty]
+tags: [idor, api-security]
+---
+```
+
+Then a short summary and a `[Read the full write-up on Medium](...){: .btn .btn--primary}` button.
 
 ## Local preview
 
 ```bash
-python3 -m http.server 8000
-# open http://127.0.0.1:8000
+gem install bundler jekyll
+cat > Gemfile <<'EOF'
+source "https://rubygems.org"
+gem "github-pages", group: :jekyll_plugins
+gem "jekyll-include-cache", group: :jekyll_plugins
+EOF
+bundle install && bundle exec jekyll serve
+# open http://127.0.0.1:4000
 ```
 
-## Deploy
-
-Push to `main` — GitHub Pages (legacy build from branch root) publishes automatically.
+`Gemfile` is excluded from the site build, so keeping it locally is harmless.

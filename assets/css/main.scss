@@ -1,0 +1,184 @@
+---
+# Only the main Sass file needs front matter (the dashes are enough)
+---
+
+@charset "utf-8";
+
+/* Skin overrides: neon green on graphite (set before the skin so !default values yield). */
+$background-color: #07090d;
+$text-color: #dbe3ec;
+$primary-color: #2ef2a0;
+$link-color: #2ef2a0;
+$link-color-hover: #8dffcb;
+$link-color-visited: #2ef2a0;
+$masthead-link-color: #dbe3ec;
+$masthead-link-color-hover: #2ef2a0;
+$navicon-link-color-hover: #07090d;
+$border-color: #1f2733;
+$code-background-color: #0e1218;
+$code-background-color-dark: #0b0f14;
+$footer-background-color: #07090d;
+
+$global-font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+$header-font-family: "Chakra Petch", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+$monospace: "IBM Plex Mono", Monaco, Consolas, "Lucida Console", monospace;
+
+@import "minimal-mistakes/skins/{{ site.minimal_mistakes_skin | default: 'default' }}";
+@import "minimal-mistakes";
+
+/* ---------------------------------------------------------------- tweaks */
+
+:root {
+  --ks-surface: #0e1218;
+  --ks-muted: #8593a6;
+  --ks-pink: #ff4d8d;
+  --ks-green: #2ef2a0;
+}
+
+body {
+  background-image:
+    linear-gradient(rgba(46, 242, 160, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(46, 242, 160, 0.035) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+::selection { background: var(--ks-green); color: #04140d; }
+
+/* masthead */
+.masthead {
+  background: rgba(7, 9, 13, 0.92);
+  border-bottom: 1px solid $border-color;
+  box-shadow: inset 0 -1px 0 0 rgba(46, 242, 160, 0.25);
+}
+.masthead__menu-item a,
+.greedy-nav a {
+  font-family: $header-font-family;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.greedy-nav .site-title {
+  font-family: $monospace;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.greedy-nav .site-title::before { content: "["; color: var(--ks-muted); margin-right: 2px; }
+.greedy-nav .site-title::after { content: "]"; color: var(--ks-muted); margin-left: 2px; }
+.greedy-nav .site-subtitle {
+  font-family: $monospace;
+  color: var(--ks-muted);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.greedy-nav .site-subtitle::before { content: "// "; color: var(--ks-green); }
+.greedy-nav .site-logo img { max-height: 1.6rem; }
+.greedy-nav .visible-links a::before { background: var(--ks-green); }
+.greedy-nav .hidden-links { background: var(--ks-surface); border-color: $border-color; }
+.greedy-nav .hidden-links a { color: $text-color; }
+.greedy-nav .hidden-links a:hover { color: var(--ks-green); background: #141a22; }
+
+/* sidebar profile */
+.author__avatar img {
+  border: 2px solid #07090d;
+  outline: 1px dashed var(--ks-green);
+  outline-offset: 4px;
+  border-radius: 50%;
+}
+.author__name { font-family: $header-font-family; font-weight: 700; color: $text-color; }
+.author__bio { color: var(--ks-muted); }
+.author__urls { background: var(--ks-surface); border-color: $border-color; }
+.author__urls a { color: $text-color; }
+.author__urls a:hover { color: var(--ks-green); text-decoration: none; }
+.author__urls-wrapper .btn {
+  background: transparent;
+  border: 1px solid var(--ks-green);
+  color: var(--ks-green);
+}
+
+/* headings */
+.page__title,
+.archive__subtitle,
+.page__related-title,
+.nav__title {
+  font-family: $header-font-family;
+  letter-spacing: 0.04em;
+}
+.archive__subtitle {
+  text-transform: uppercase;
+  color: var(--ks-green);
+  border-bottom: 1px solid $border-color;
+}
+.archive__subtitle::before { content: "> "; color: var(--ks-pink); }
+
+/* post list */
+.archive__item-title { font-family: $header-font-family; font-weight: 600; }
+.archive__item-title a { color: $text-color; }
+.archive__item-title a:hover { color: var(--ks-green); text-decoration: none; }
+.archive__item-excerpt { color: var(--ks-muted); }
+.list__item .archive__item {
+  border-left: 2px solid $border-color;
+  padding-left: 1em;
+  transition: border-color 0.2s;
+}
+.list__item .archive__item:hover { border-left-color: var(--ks-green); }
+.page__meta { font-family: $monospace; color: var(--ks-muted); }
+
+/* tags & categories */
+.page__taxonomy-item {
+  font-family: $monospace;
+  background: transparent;
+  border: 1px solid $border-color;
+  border-radius: 0;
+  color: var(--ks-green);
+}
+.page__taxonomy-item:hover { border-color: var(--ks-green); text-decoration: none; }
+.taxonomy__index a { font-family: $monospace; }
+.taxonomy__count { color: var(--ks-pink); }
+
+/* buttons */
+.btn { font-family: $header-font-family; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; border-radius: 0; }
+.btn--primary { background: var(--ks-green); color: #04140d; }
+.btn--primary:hover { background: #8dffcb; color: #04140d; }
+
+/* notices & code */
+.notice, .notice--info, .notice--primary {
+  background: var(--ks-surface);
+  border-left-color: var(--ks-green);
+  box-shadow: none;
+}
+blockquote { border-left-color: var(--ks-pink); color: var(--ks-muted); }
+
+/* pagination */
+.pagination li a { border-radius: 0; }
+.pagination li a.current { background: var(--ks-green); color: #04140d; }
+
+/* footer */
+.page__footer {
+  background: #07090d;
+  border-top: 1px solid $border-color;
+  box-shadow: inset 0 1px 0 0 rgba(46, 242, 160, 0.2);
+}
+.page__footer-follow .social-icons a { color: var(--ks-muted); }
+.page__footer-follow .social-icons a:hover { color: var(--ks-green); }
+
+/* projects grid */
+.repo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1em;
+  margin: 1.5em 0;
+}
+.repo-card {
+  display: block;
+  background: var(--ks-surface);
+  border: 1px solid $border-color;
+  padding: 1em 1.2em;
+  color: $text-color !important;
+  text-decoration: none !important;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.repo-card:hover { border-color: var(--ks-green); transform: translateY(-2px); }
+.repo-card strong { display: block; font-family: $monospace; color: var(--ks-green); }
+.repo-card span { display: block; font-size: 0.85em; color: var(--ks-muted); margin-top: 0.4em; }
+.repo-card em { display: block; font-family: $monospace; font-style: normal; font-size: 0.72em; color: var(--ks-pink); margin-top: 0.8em; }
