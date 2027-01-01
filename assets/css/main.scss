@@ -151,7 +151,7 @@ blockquote { border-left-color: var(--ks-pink); color: var(--ks-muted); }
 .page__footer-follow .social-icons a { color: var(--ks-muted); }
 .page__footer-follow .social-icons a:hover { color: var(--ks-green); }
 
-/* sidebar links: one per row, icon + name */
+/* sidebar links: icons only */
 .author__urls li { margin: 0; white-space: nowrap; }
 .author__urls li[itemprop="homeLocation"] { margin-bottom: 0.2em; }
 .author__urls li,
