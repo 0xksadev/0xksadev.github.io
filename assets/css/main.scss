@@ -58,18 +58,12 @@ body {
   text-transform: uppercase;
 }
 .greedy-nav .site-title {
-  font-family: $monospace;
-  font-weight: 500;
+  font-family: $header-font-family;
+  font-weight: 700;
+  color: var(--ks-green);
   text-transform: none;
-  letter-spacing: 0;
+  letter-spacing: 0.04em;
 }
-.greedy-nav .site-subtitle {
-  font-family: $monospace;
-  color: var(--ks-muted);
-  text-transform: none;
-  letter-spacing: 0;
-}
-.greedy-nav .site-subtitle::before { content: "// "; color: var(--ks-green); }
 .greedy-nav .site-logo img { max-height: 1.6rem; }
 .greedy-nav .visible-links a::before { background: var(--ks-green); }
 .greedy-nav .hidden-links { background: var(--ks-surface); border-color: $border-color; }
