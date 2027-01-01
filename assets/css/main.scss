@@ -78,9 +78,7 @@ body {
 
 /* sidebar profile */
 .author__avatar img {
-  border: 2px solid #07090d;
-  outline: 1px dashed var(--ks-green);
-  outline-offset: 4px;
+  border: 0;
   border-radius: 50%;
 }
 .author__name { font-family: $header-font-family; font-weight: 700; color: $text-color; }
