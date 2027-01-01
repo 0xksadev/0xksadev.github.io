@@ -3,7 +3,7 @@ remote_theme: "mmistakes/minimal-mistakes@4.28.1"
 minimal_mistakes_skin: "dark"
 
 locale: "en-US"
-title: "0xksadev | Partopi Tao"
+title: "0xksadev ∣ Partopi Tao"  # U+2223, the theme mangles ASCII "|" when de-duplicating titles
 title_separator: "|"
 copyright: "0xksadev"
 masthead_title: "Partopi Tao"
