@@ -12,7 +12,6 @@ description: "Bug bounty write-ups and open-source security tooling by Kevin Sah
 url: "https://0xksadev.github.io"
 baseurl: ""
 repository: "0xksadev/0xksadev.github.io"
-logo: "/assets/favicon.svg"
 og_image: "https://github.com/0xksadev.png?size=400"
 words_per_minute: 200
 search: true
