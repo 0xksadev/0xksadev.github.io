@@ -64,7 +64,8 @@ body {
   text-transform: none;
   letter-spacing: 0.04em;
 }
-.greedy-nav .site-logo img { max-height: 2rem; }
+.greedy-nav .site-logo { flex-shrink: 0; display: flex; align-items: center; }
+.greedy-nav .site-logo img { width: 2rem; height: 2rem; max-width: none; max-height: none; }
 .greedy-nav .visible-links a::before { background: var(--ks-green); }
 .greedy-nav .hidden-links { background: var(--ks-surface); border-color: $border-color; }
 .greedy-nav .hidden-links a { color: $text-color; }
