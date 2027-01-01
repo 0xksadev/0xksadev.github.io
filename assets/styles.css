@@ -248,16 +248,6 @@ h1, h2, h3 { font-family: var(--font-head); line-height: 1.2; margin: 0; }
 .post:hover article::before { background: var(--primary); box-shadow: 0 0 12px var(--primary); }
 .post[hidden] { display: none; }
 
-.post-meta {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
-  font-family: var(--font-mono); font-size: .75rem; color: var(--muted); margin-bottom: 6px;
-}
-.post-meta .lang { border: 1px solid var(--border-strong); padding: 0 5px; font-size: .68rem; }
-.sev { padding: 1px 7px; font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; }
-.sev-crit { color: var(--secondary); background: color-mix(in srgb, var(--secondary) 12%, transparent); }
-.sev-high { color: var(--amber); background: color-mix(in srgb, var(--amber) 12%, transparent); }
-.sev-med { color: var(--violet); background: color-mix(in srgb, var(--violet) 14%, transparent); }
-
 .post-title { font-size: 1.28rem; font-weight: 600; margin-bottom: 8px; }
 .post-title a { color: var(--text); }
 .post-title a::after { content: " ↗"; color: var(--primary); opacity: 0; transition: opacity .15s; }
