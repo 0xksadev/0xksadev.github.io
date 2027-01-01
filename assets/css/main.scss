@@ -64,7 +64,7 @@ body {
   text-transform: none;
   letter-spacing: 0.04em;
 }
-.greedy-nav .site-logo img { max-height: 1.6rem; }
+.greedy-nav .site-logo img { max-height: 2rem; }
 .greedy-nav .visible-links a::before { background: var(--ks-green); }
 .greedy-nav .hidden-links { background: var(--ks-surface); border-color: $border-color; }
 .greedy-nav .hidden-links a { color: $text-color; }
