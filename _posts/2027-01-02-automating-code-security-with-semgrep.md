@@ -19,11 +19,11 @@ header:
 ---
 
 {% raw %}
-For a while, SAST in my lab project meant running `semgrep scan` now and then and scrolling through the output. It worked, but only when I remembered to do it, and nothing stopped a bad change from getting merged. This week I finally set it up properly.
+I've been rolling out Semgrep on one of the projects I work on, a Go monorepo hosted on GitLab with a copy on GitHub. Until now, SAST there meant someone running `semgrep scan` by hand every now and then. It only happened when somebody remembered, and nothing stopped a risky change from getting merged.
 
-What I wanted was simple enough. Every merge request gets scanned. If it adds a serious bug, the pipeline goes red and there's a comment on the line that caused it. Everything ends up in one dashboard. And the findings that were already in the code shouldn't break every pipeline the moment I turn this on.
+The goal was pretty simple. Every merge request gets scanned. If it introduces a serious issue, the pipeline goes red and there's a comment on the exact line. All results land in one dashboard. And the findings that already exist in the codebase shouldn't break every pipeline on day one.
 
-The project is a Go monorepo for a fintech app I built for security practice. It has 21 backend services, a React frontend and a big Postman collection. The main repo lives on GitLab, and I also pushed a private copy to GitHub because I wanted to try both. I've blurred the app name and my Semgrep org name in the screenshots.
+This post walks through how I set it up, from the CLI to GitLab and GitHub, and what happened when I pushed a change with a SQL injection in it. Project and organization names are blurred in the screenshots.
 
 ## Starting with the CLI
 
@@ -53,7 +53,7 @@ semgrep scan --config p/golang --config p/typescript --config p/secrets \
 
 27 findings. Not a disaster, but if the pipeline had been blocking on all of them, it would have failed on the very first run, and I know from experience what happens next: someone adds `allow_failure: true` to the whole job and nobody looks at it again. I kept that number in mind for later.
 
-I also wanted to know what was actually being scanned, because a green scan means nothing if half the code is skipped. The `paths.scanned` list in `baseline.json` answered that. All 21 services under `backend/internal/` were there, along with `cmd/`, the migrations, the frontend, the deploy files and the GitHub workflows. 587 of the 588 Postman files were scanned too. The one that wasn't is just over Semgrep's 1 MB default limit.
+I also wanted to know what was actually being scanned, because a green scan means nothing if half the code is skipped. The `paths.scanned` list in `baseline.json` answered that: every backend service was there, along with the frontend, the deployment files and the CI workflows. Only one file was skipped, because it's over Semgrep's 1 MB default limit.
 
 Then I ran `semgrep ci`, which is the command that actually talks to the Semgrep platform. It pulls down the rules configured for the org, runs them, and uploads the results:
 
@@ -130,7 +130,7 @@ I like that it requires high confidence. Low-confidence rules are still useful t
 
 ## Testing it with a real bug
 
-A pipeline that has never failed doesn't prove much, so I wrote a feature with a bug in it.
+A pipeline that has never failed doesn't prove much, so I put together a small test change with a bug in it.
 
 The feature lets users search their transaction history by the note they typed on a transfer, like `?q=rent`. The handler passes `q` down to the wallet service, which passes it to the ledger, and the Postgres code ends up building the query like this:
 
@@ -327,7 +327,7 @@ If you move or rename a repo after the first upload, Semgrep treats it as a new 
 
 ## Wrapping up
 
-The setup itself is small: one CI job per platform, one token, one policy. What made it actually useful was everything around it. Knowing how many findings were already there before turning anything on. Only blocking on new, high-confidence findings in merge requests. And writing a rule for my own code, because in this case the built-in rules couldn't follow the data through an interface, and a short rule written for this codebase could.
+The setup itself is small: one CI job per platform, one token, one policy. What made it actually useful was everything around it. Knowing how many findings were already there before turning anything on. Only blocking on new, high-confidence findings in merge requests. And writing a rule for this codebase, because in this case the built-in rules couldn't follow the data through an interface, and a short custom rule could.
 
 If I did it again, I'd create the GitLab group and the bot account on day one. That alone would have saved me a good part of the afternoon.
 
