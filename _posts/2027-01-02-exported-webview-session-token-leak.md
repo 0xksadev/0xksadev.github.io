@@ -1,7 +1,7 @@
 ---
 title: "Exported WebView Activities That Hand Your Session Token to Any URL"
 date: 2027-01-02 09:00:00 +0700
-excerpt: "Three exported activities in a healthcare Android app loaded a caller-supplied URL into a JavaScript-enabled WebView, and one of them appended the user's live session token to it first."
+excerpt: "Three exported activities in a healthcare Android app loaded whatever URL another app sent them, and one of them added the user's session token to that URL first. The token also stayed in the WebView cache after the session ended."
 categories:
   - pentesting
 tags:
@@ -14,42 +14,31 @@ toc_label: "On this page"
 ---
 
 {% raw %}
-## TL;DR
+This write-up comes from a mobile pentest of a healthcare Android app. I'll call it "redacted", with package `com.redacted.app`. I've also renamed the activities and extras below, but the logic is exactly what I found.
 
-During a mobile assessment of a healthcare Android app (called **redacted** here, package `com.redacted.app`), I found three `exported="true"` activities that take a URL from the incoming `Intent` and load it into a WebView with JavaScript enabled. There is no scheme or host allowlist.
+Short version: three activities are `exported="true"`, take a URL from the incoming `Intent`, and load it into a WebView with JavaScript on. Nothing checks the scheme or host. One of them can be reached with a normal deep link and will load any URL. Another one adds the user's live session token and user ID to the URL before loading it. And because the token travels in the URL, it also ends up in plaintext in the WebView cache.
 
-- One activity can be reached through a normal deep link, and a boolean extra makes it load **any URL** the caller sends. No root needed.
-- Another activity appends the user's **live session token and user ID** to the caller's URL before loading it. Whoever controls the URL receives a bearer token for the patient's account.
-- The same WebView also has file access enabled, so `file://` URLs inside the app sandbox render too.
-- Because the token travels in the URL, it is also written in plaintext to the WebView HTTP cache, and it was still there after the app had gone back to a guest session.
+## How the app uses WebViews
 
-Activity and extra names below are renamed; the logic is unchanged.
+The app is used to book appointments and check-ups, see lab results, and order home services. A lot of those screens are just a native toolbar with a WebView underneath that loads a page from the company's website.
 
-## 1. Understanding the App
+I pulled the APK from Google Play and decompiled it with `jadx` and `apktool`. For dynamic testing I used a rooted Android 13 device and my own test account. One thing to mention: on the device I ran a re-signed build with a network config that trusts user CAs, so I could proxy traffic. The app code and component manifest are the same as the Play version.
 
-The app lets patients book appointments and check-ups, view lab results, and order home services. Several of these features are thin native screens wrapped around a WebView that loads a web page from the company's site.
+A bit of background in case you haven't looked at this before. An activity with `android:exported="true"` can be started by any other app on the device. If it reads something from the `Intent` and trusts it, that input is controlled by whoever sent the intent. WebViews are where this usually hurts, because `webView.loadUrl(intent.getStringExtra("url"))` means any app can open its own page inside your app, with your toolbar and JavaScript enabled.
 
-I pulled the APK from Google Play and decompiled it with `jadx` and `apktool`. Dynamic testing ran on a rooted Android 13 test device with my own test account.
+## Finding the sinks
 
-### A quick note on exported activities and WebViews
+I grepped the decompiled code for `loadUrl(` and compared the results against the manifest. Three exported activities load a URL taken from an extra:
 
-An activity marked `android:exported="true"` can be started by **any other app** on the device. If it reads data from the `Intent` (extras or the data URI) and trusts it, that data is attacker-controlled.
-
-WebViews are a common place where this goes wrong. If an exported activity does `webView.loadUrl(intent.getStringExtra("url"))`, any app can make the victim app open an arbitrary page inside its own trusted UI, with JavaScript on. That gets worse if the app adds credentials to the URL first.
-
-## 2. Finding the Sinks
-
-Searching the decompiled code for `loadUrl(` and cross-checking against the manifest gave three exported activities that load a URL from an extra:
-
-| Activity (renamed) | Extra | What it does with it |
+| Activity (renamed) | Extra | What happens |
 |---|---|---|
-| `HomeServiceActivity` | `url` | Appends token + user ID, then `loadUrl` |
-| `CheckupActivity` | `URL` | Appends token + user ID, or loads raw when `is_detail=true` |
-| `AiBookingActivity` | `webview_url` | Appends token + user ID, then `loadUrl` |
+| `HomeServiceActivity` | `url` | token + user ID appended, then `loadUrl` |
+| `CheckupActivity` | `URL` | token + user ID appended, or loaded as-is when `is_detail=true` |
+| `AiBookingActivity` | `webview_url` | token + user ID appended, then `loadUrl` |
 
-All three have an empty `android:permission=""`, and none calls `getCallingPackage()` or checks the caller in any other way.
+All three have `android:permission=""`, and none of them check who the caller is.
 
-The token-appending helper is the same in all three:
+The helper that adds the token is the same everywhere:
 
 ```java
 // HomeServiceActivity.java
@@ -65,7 +54,7 @@ String write(String base, String token, String userId, String lang) {
 }
 ```
 
-The WebView settings make things worse:
+And the WebView settings don't help:
 
 ```java
 settings.setJavaScriptEnabled(true);
@@ -74,11 +63,11 @@ settings.setDomStorageEnabled(true);
 if (Build.VERSION.SDK_INT >= 30) settings.setAllowFileAccess(true);
 ```
 
-`shouldOverrideUrlLoading` only special-cases `tel:`, `whatsapp:` and `http:`; anything else is loaded in the WebView.
+`shouldOverrideUrlLoading` only handles `tel:`, `whatsapp:` and `http:`. Everything else gets loaded in the WebView.
 
-## 3. PoC A: Arbitrary URL via Deep Link (No Root)
+## Loading any URL through a deep link (no root)
 
-`CheckupActivity` handles the deep link `redacted://checkup`. Its logic looks roughly like this:
+`CheckupActivity` handles the deep link `redacted://checkup`. Simplified, it does this:
 
 ```java
 String url = getIntent().getStringExtra("URL");
@@ -92,7 +81,7 @@ if (!intent.getBooleanExtra("is_detail", false)) {
 webView.loadUrl(url);
 ```
 
-So a deep link that matches the intent filter, plus `is_detail=true` and a `URL` extra, goes straight to `loadUrl` with no checks:
+So if you send the deep link with `is_detail=true` and a `URL` extra, the URL goes straight into `loadUrl`:
 
 ```bash
 adb shell am start -a android.intent.action.VIEW \
@@ -102,15 +91,15 @@ adb shell am start -a android.intent.action.VIEW \
   --ez is_detail true
 ```
 
-The WebView tried to load my URL:
+The WebView tried to open my URL:
 
-<figure><img src="/assets/images/posts/exported-webview-token-leak/01.png" alt="WebView trying to load the attacker URL, blocked only by cleartext policy" loading="lazy"><figcaption>The caller's URL reaches the WebView. It only fails because my test listener used plain HTTP.</figcaption></figure>
+<figure><img src="/assets/images/posts/exported-webview-token-leak/01.png" alt="WebView trying to load the attacker URL, blocked only by cleartext policy" loading="lazy"><figcaption>My URL made it into the WebView. It only failed because my listener was plain HTTP.</figcaption></figure>
 
-`ERR_CLEARTEXT_NOT_PERMITTED` comes from the network security policy, not from URL validation. The URL was accepted and passed to the WebView; a real attacker would just use an `https://` page. I also reproduced this from a small helper app with **no permissions**, so it does not need root or adb.
+The `ERR_CLEARTEXT_NOT_PERMITTED` error comes from the network policy, not from any URL check. The app took the URL and passed it on; an attacker would just use an `https://` page. I got the same result from a small helper app with no permissions, so this doesn't need root or adb. What I didn't do is show a full attacker page rendering over HTTPS.
 
-## 4. PoC B: Live Session Token Sent to the Caller's URL
+## Getting the session token
 
-`HomeServiceActivity` appends the token whenever the intent has no data URI. To see exactly what the WebView loads without sending a real token over the network, I pointed it at a local HTML file that prints its own URL:
+`HomeServiceActivity` adds the token whenever the intent has no data URI. I didn't want to send a real token over the network, so I pointed it at a local HTML file that just prints its own URL:
 
 ```html
 <h2>token sink PoC</h2>
@@ -123,77 +112,75 @@ adb shell 'su -c "am start -n com.redacted.app/.HomeServiceActivity \
   --es url file:///data/data/com.redacted.app/files/poc.html?"'
 ```
 
-The page showed:
+The page printed:
 
 ```
 file:///data/data/com.redacted.app/files/poc.html?token=<REDACTED_JWT>&userId=<REDACTED>&os=android&l=en
 ```
 
-<figure><img src="/assets/images/posts/exported-webview-token-leak/02.png" alt="PoC page printing its URL, which now contains the session token" loading="lazy"><figcaption>The activity appended the live JWT to the URL I passed in (token redacted).</figcaption></figure>
+<figure><img src="/assets/images/posts/exported-webview-token-leak/02.png" alt="PoC page printing its URL, which now contains the session token" loading="lazy"><figcaption>The activity added the real JWT to the URL I gave it (token redacted).</figcaption></figure>
 
-The token is the real session JWT of the logged-in account (HS256, valid for about three more months at the time of testing), and it authenticates the app's API. With an `https://attacker` URL instead of a local file, the token and user ID land in the attacker's server logs.
+That's the actual session JWT of the logged-in account (HS256, about three months left before expiry when I tested), and it works against the app's API. Swap the local file for an `https://attacker` URL and the token and user ID show up in the attacker's server logs.
 
-A note on reproducibility: on my test ROM, an explicit intent without a data URI from a normal app was blocked by an OEM backport of Android 16's "Safer Intents" check, so I triggered this path as root. On stock Android 15 and older, and on Android 16 when the app has not opted in through `intentMatchingFlags` (this app has not), explicit intents to exported activities do not need to match an intent filter, so a normal app can do the same. The OS check is a device-level mitigation, not a fix in the app.
+There's a catch I should be upfront about. On my test phone, the ROM blocked a normal app from sending an explicit intent without a data URI. It looks like an OEM backport of Android 16's "Safer Intents" check. So for this part I started the activity as root. On stock Android 15 and older, and on Android 16 when the app hasn't opted in with `intentMatchingFlags` (this one hasn't), a normal app can start an exported activity like this without matching an intent filter. I'm going by how Android works and by the code here. I didn't re-test it from a normal app on a stock device. Either way, the OS check is just something that happened to protect my device. It's not a fix in the app.
 
-## 5. Bonus: `file://` Loads in the App Sandbox
+## file:// also works
 
-Because `setAllowFileAccess(true)` is set on API 30+, the same WebView renders files from the app's private directory:
+With `setAllowFileAccess(true)` on API 30+, the same WebView will render files from the app's private folder:
 
-<figure><img src="/assets/images/posts/exported-webview-token-leak/03.png" alt="file:// page rendered inside the app's WebView with token and user ID appended" loading="lazy"><figcaption><code>file://</code> page from the app sandbox rendered in the WebView.</figcaption></figure>
+<figure><img src="/assets/images/posts/exported-webview-token-leak/03.png" alt="file:// page rendered inside the app's WebView with token and user ID appended" loading="lazy"><figcaption>A <code>file://</code> page from the app's sandbox, rendered in the WebView.</figcaption></figure>
 
-This is a hardening issue more than an exploit on its own: an attacker app cannot write files into the victim's sandbox (my PoC file was placed as root), and the settings needed to read other local files from a `file://` page (`setAllowFileAccessFromFileURLs` / `setAllowUniversalAccessFromFileURLs`) are not enabled.
+I don't want to oversell this part. An attacker app can't drop files into another app's sandbox (I put mine there as root), and the settings needed to read other local files from a `file://` page are off. It's still a setting that shouldn't be on, but it's a hardening issue, not an exploit.
 
-For comparison, `CheckupActivity` does not enable file access, and the same URL is refused:
+For comparison, `CheckupActivity` doesn't turn on file access, and the same URL gets refused there:
 
-<figure><img src="/assets/images/posts/exported-webview-token-leak/04.png" alt="Control: another activity refuses the same file:// URL with ERR_ACCESS_DENIED" loading="lazy"><figcaption>Control test: <code>ERR_ACCESS_DENIED</code> where file access is off.</figcaption></figure>
+<figure><img src="/assets/images/posts/exported-webview-token-leak/04.png" alt="Control: another activity refuses the same file:// URL with ERR_ACCESS_DENIED" loading="lazy"><figcaption>Same URL, <code>ERR_ACCESS_DENIED</code> where file access is off.</figcaption></figure>
 
-## 6. The Token Also Lands in the WebView HTTP Cache
+## The token stays in the WebView cache
 
-Putting the token in the URL has a side effect: Chromium's disk cache stores the full request URL in plaintext. On the rooted test device, the app's data directory showed the usual layout, with the WebView cache under `cache/WebView/`. Note that the app in the screenshot is on the home screen as **"Hi Guest"**, with no logged-in account.
+Putting the token in the URL has another side effect: Chromium's disk cache saves the full request URL in plaintext. Look at the app in the screenshot below. It's on the home screen saying "Hi Guest", so no one is logged in.
 
-<figure><img src="/assets/images/posts/exported-webview-token-leak/05.png" alt="Root shell in the app data directory; the app itself shows a guest session" loading="lazy"><figcaption>Root shell in the app's data directory, while the app shows a guest session (package name and app UI redacted).</figcaption></figure>
+<figure><img src="/assets/images/posts/exported-webview-token-leak/05.png" alt="Root shell in the app data directory; the app itself shows a guest session" loading="lazy"><figcaption>Root shell in the app's data folder while the app is in a guest session (package name and app UI redacted).</figcaption></figure>
 
-Searching the cache files for JWTs still returned two tokens:
+Searching the cache files for JWTs still found two tokens:
 
 ```bash
 cd "/data/data/com.redacted.app/cache/WebView/Default/HTTP Cache/Cache_Data"
 strings * | grep -oE 'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+' | sort -u
 ```
 
-Decoding the payloads gave the same user twice, with the user ID, phone number and patient ID inside, and no `jti`:
+Both belong to the same user, and the payload has the user ID, phone number and patient ID. There's no `jti`:
 
 ```json
 {"user":{"userID":<redacted>,"phoneNumber":"<redacted>","patientId":"<redacted>"},"iat":1796961378,"exp":1805601378}
 {"user":{"userID":<redacted>,"phoneNumber":"<redacted>","patientId":"<redacted>"},"iat":1796307084,"exp":1804947084}
 ```
 
-<figure><img src="/assets/images/posts/exported-webview-token-leak/06.png" alt="Two JWTs extracted from the WebView cache and their decoded payloads" loading="lazy"><figcaption>Two real session JWTs recovered from the WebView cache, with decoded payloads (tokens and PII redacted).</figcaption></figure>
+<figure><img src="/assets/images/posts/exported-webview-token-leak/06.png" alt="Two JWTs extracted from the WebView cache and their decoded payloads" loading="lazy"><figcaption>Two real session JWTs from the WebView cache and their payloads (tokens and personal data redacted).</figcaption></figure>
 
-The two tokens were issued on 3 and 11 December and valid for 100 days each, until March 2027. In a separate read-only check earlier the same day, I called an API endpoint with each token: both returned `200 OK`, including the older one that had already been replaced by a newer token. I did not take a screenshot of that request.
+One was issued on 3 December and the other on 11 December, each valid for 100 days, so until March 2027. Earlier that same day I ran a read-only request against the API with each token, and both came back `200 OK`, even the older one that had already been replaced. I didn't screenshot that request, so you'll have to take my word for it.
 
-In the code, the logout and 401 handlers only clear the app's encrypted preferences. They never call `WebView.clearCache`, `CookieManager.removeAllCookies` or `WebStorage.deleteAllData`, and there is no server-side revoke call.
+In the code, logout and the 401 handler only clear the app's encrypted preferences. Nothing calls `WebView.clearCache`, `CookieManager.removeAllCookies` or `WebStorage.deleteAllData`, and there's no call to revoke the token on the server.
 
-To be precise about what this shows: reading the cache needs root or forensic access to the device, so this is not a remote attack. And I did not run the full "press Sign Out, then replay the token" test. What the evidence does show is that a live, long-lived token and patient identifiers sit in plaintext on disk after the app session is gone, and that older tokens stay valid on the server.
+What this does and doesn't prove: you need root or forensic access to read the cache, so it's not a remote attack. I also didn't do the full test of pressing Sign Out and then reusing the token. What it does show is that a long-lived token and patient identifiers are still sitting on disk in plaintext after the app session is gone, and that old tokens keep working on the server.
 
-## 7. Security Impact
+## Impact
 
-- **Account takeover.** Any app on the device can make the victim app send its bearer token and user ID to an attacker's server. The token gives access to the patient's appointments, lab results and prescriptions.
-- **Phishing inside a trusted app.** An attacker page runs with JavaScript inside the real app's screen and toolbar, which makes a fake login or payment form convincing.
-- **Token left on disk.** Anyone with root or forensic access to the device can pull a session token that stays valid for up to 100 days, along with the patient's phone number and patient ID.
+- Any app on the device can get the patient's token and user ID sent to its own server, which means access to their appointments, lab results and prescriptions.
+- An attacker page runs inside the real app with its toolbar, so a fake login or payment form looks legit.
+- With root or forensic access, the token (valid up to 100 days) and the patient's phone number and patient ID can be pulled straight from the cache.
 
-## 8. Remediation
+## Fix
 
-1. Set `exported="false"` on activities that are only opened internally, or protect them with a signature-level permission.
-2. Never put the session token in a URL. Send it in a header or use a short-lived one-time ticket.
-3. Allowlist scheme and exact host before `loadUrl`, and do not let a caller-controlled flag like `is_detail` skip that check.
-4. Turn off `setAllowFileAccess` and the other file access settings in the WebView.
+1. Set `exported="false"` on activities that are only opened from inside the app, or protect them with a signature permission.
+2. Don't put the session token in URLs. Send it in a header, or use a short one-time ticket.
+3. Check the scheme and exact host before `loadUrl`, and don't let a flag from the caller like `is_detail` skip that check.
+4. Turn off `setAllowFileAccess` and the other file access settings.
 5. On logout, clear the WebView cache, cookies and web storage, and revoke the token on the server.
 
-## Conclusion
+## Wrapping up
 
-Each piece alone looks minor: an exported activity, a URL extra, a helper that adds the token to a link. Together they let any app on the device receive a patient's session token.
+None of these pieces look like much on their own: an exported activity, a URL extra, a helper that sticks the token onto a link. Put them together and any app on the phone can walk away with a patient's session token.
 
-When testing Android apps, list every exported activity that calls `loadUrl`, and check what is added to the URL before it loads.
-
-Thanks for reading.
+If you test Android apps, it's worth listing every exported activity that calls `loadUrl` and checking what gets added to the URL before it loads.
 {% endraw %}

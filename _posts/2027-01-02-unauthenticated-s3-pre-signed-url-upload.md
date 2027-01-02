@@ -1,6 +1,6 @@
 ---
 title: "Abusing AWS S3 Pre-Signed URLs"
-excerpt: "An upload endpoint handed out S3 pre-signed PUT URLs to anyone, and the signature did not cover Content-Type. The result: arbitrary HTML served from the company's own image subdomain, no account needed."
+excerpt: "An upload endpoint gave out S3 pre-signed PUT URLs to anyone, and Content-Type wasn't part of the signature. So I could host my own HTML on the company's image domain without an account."
 categories:
   - pentesting
 tags:
@@ -13,43 +13,34 @@ toc_label: "On this page"
 ---
 
 {% raw %}
-## TL;DR
+This one is short and simple, but I like it because it shows how a normal upload feature can turn into free hosting on someone else's domain.
 
-An e-commerce platform (called **redacted.com** here) exposed a `/pre-signed-url` endpoint that returned an AWS S3 pre-signed `PUT` URL to **any caller, with no session or token**. The signature did not cover the `Content-Type` header, so the uploaded object could be stored as `text/html` instead of an image.
+The target is a big beauty e-commerce site. I'll call it redacted.com. Its help center has an endpoint, `/pre-signed-url`, that hands out an S3 upload URL to anyone who asks. No login, no token. On top of that, the signature doesn't cover `Content-Type`, so the file I upload doesn't have to be an image. I uploaded an HTML page, and it was served as a normal web page from `images.redacted.com`.
 
-With two requests and no account, I uploaded an HTML page that was then served from the company's own image domain, `images.redacted.com`. That turns the image bucket into free, trusted hosting for phishing pages, spoofed content, or anything else an attacker wants to put under the company's name.
+## Where I found it
 
-## 1. Understanding the App
+After the usual recon I started reading the JavaScript bundles on the main site. One of them had the code for the "contact us" form in the help center, the one where customers can attach screenshots to a ticket. Even minified, the upload flow was easy to follow:
 
-The target is a large beauty e-commerce platform. After the usual recon (subdomains, tech stack, services in scope), I moved to manual testing and started reading the front-end JavaScript bundles served from the main site.
+<figure><img src="/assets/images/posts/s3-presigned-upload/01.png" alt="Minified JS showing the image upload flow calling /pre-signed-url" loading="lazy"><figcaption>Upload code in the JS bundle (domains redacted).</figcaption></figure>
 
-One bundle contained the logic for the help center's "contact us" form, which lets customers attach screenshots to a support ticket. The upload flow is easy to follow in the minified code:
+What it does:
 
-<figure><img src="/assets/images/posts/s3-presigned-upload/01.png" alt="Minified JS showing the image upload flow calling /pre-signed-url" loading="lazy"><figcaption>Upload logic in the JS bundle (domains redacted).</figcaption></figure>
-
-In plain terms, the client:
-
-1. Validates the file **in the browser only**: size under 5 MB, type matching `png|jpg|jpeg`, then resizes it.
+1. Checks the file in the browser: under 5 MB, type `png`, `jpg` or `jpeg`, then resizes it.
 2. Calls `GET https://api.redacted.com/pre-signed-url` with a random `fileName` and the file's `contentType`.
-3. Takes `data.signedUrl` from the response and sends the file straight to S3 with `axios.put(signedUrl, file, { headers: { "Content-Type": file.type } })`.
-4. Uses `data.url` (on `images.redacted.com`) as the final link attached to the ticket.
+3. Takes `data.signedUrl` from the response and uploads the file straight to S3 with `axios.put(signedUrl, file, { headers: { "Content-Type": file.type } })`.
+4. Uses `data.url` (on `images.redacted.com`) as the link attached to the ticket.
 
-### A quick note on S3 pre-signed URLs
+The file type check only happens in the browser, so I wanted to see what the backend actually enforced.
 
-Pre-signed URLs are a common pattern for uploads. Instead of streaming large files through the backend, the server uses its own AWS credentials to sign a URL for one specific operation (here `PutObject`) on one specific object key, valid for a short time. The browser then uploads directly to S3 using that URL.
+## Quick background on pre-signed URLs
 
-The signature (`X-Amz-Signature`) covers the method, the object key, the expiry, and whatever headers are listed in `X-Amz-SignedHeaders`. Anything **not** in that list can be set freely by whoever holds the URL. So the security of the whole flow depends on two things:
+If you haven't worked with them: instead of sending big files through the backend, the server uses its AWS credentials to sign a URL for one action (here `PutObject`) on one object key, valid for a short time. The browser then uploads directly to S3 with that URL.
 
-- **Who is allowed to ask for a signed URL.**
-- **What the signature actually locks down** (content type, size, key).
+The signature covers the method, the key, the expiry, and whatever headers are listed in `X-Amz-SignedHeaders`. Headers that aren't in that list can be set to anything by whoever has the URL. So two questions matter: who can get a signed URL, and what does the signature actually lock down. Here the answers were "anyone" and "not much".
 
-Both turned out to be weak here.
+## Getting a URL without logging in
 
-## 2. Vulnerability: Missing Authorization and Unsigned Content-Type
-
-### No authentication on the signing endpoint
-
-The first thing I tried was calling the endpoint with no cookies, no `Authorization` header, and no query parameters at all:
+I sent the request with no cookies, no auth header, and no parameters at all:
 
 ```http
 GET /pre-signed-url HTTP/2
@@ -57,7 +48,7 @@ Host: api.redacted.com
 Accept: application/json
 ```
 
-It returned `200 OK` with a freshly signed upload URL:
+It came back `200 OK` with a fresh upload URL:
 
 ```json
 {
@@ -71,15 +62,15 @@ It returned `200 OK` with a freshly signed upload URL:
 }
 ```
 
-<figure><img src="/assets/images/posts/s3-presigned-upload/02.png" alt="Burp Repeater: unauthenticated GET /pre-signed-url returns a signed S3 URL" loading="lazy"><figcaption>An unauthenticated request receives a valid pre-signed PUT URL.</figcaption></figure>
+<figure><img src="/assets/images/posts/s3-presigned-upload/02.png" alt="Burp Repeater: unauthenticated GET /pre-signed-url returns a signed S3 URL" loading="lazy"><figcaption>No session, still a valid upload URL.</figcaption></figure>
 
-The endpoint signs URLs for anyone on the internet. The only limit is the 60-second expiry, and since a new URL is one request away, that is not a real limit.
+The URL expires after 60 seconds, but that doesn't really limit anything when you can get a new one with a single request.
 
-### Content-Type is not part of the signature
+## Uploading HTML instead of an image
 
-Looking at the signed URL, `X-Amz-SignedHeaders=host`. The `Content-Type` header is not bound to the signature, so S3 accepts whatever value the uploader sends and stores it as the object's metadata. The `png|jpg|jpeg` check exists only in the browser, and the `contentType` query parameter is never enforced server-side.
+The URL says `X-Amz-SignedHeaders=host`. `Content-Type` isn't signed, so S3 will store whatever value I send. And the `contentType` parameter from the JS is never checked on the server.
 
-So I sent an HTML body with `Content-Type: text/html` to the signed URL:
+So I sent an HTML file with `Content-Type: text/html`:
 
 ```bash
 curl -s -X PUT "$SIGNED_URL" \
@@ -93,33 +84,31 @@ curl -s -X PUT "$SIGNED_URL" \
 <a href="https://evil.com" style="font-size:20px;">Click Me</a>
 ```
 
-S3 answered `200 OK`:
+S3 accepted it:
 
-<figure><img src="/assets/images/posts/s3-presigned-upload/03.png" alt="Burp Repeater: PUT to the signed URL with Content-Type text/html succeeds" loading="lazy"><figcaption>The HTML payload is accepted by S3 with <code>Content-Type: text/html</code>.</figcaption></figure>
+<figure><img src="/assets/images/posts/s3-presigned-upload/03.png" alt="Burp Repeater: PUT to the signed URL with Content-Type text/html succeeds" loading="lazy"><figcaption>The HTML file goes in with <code>Content-Type: text/html</code>.</figcaption></figure>
 
-Opening `https://images.redacted.com/<uuid>` in a browser rendered the page as HTML, on the company's own domain:
+Then I opened `https://images.redacted.com/<uuid>` in the browser, and there was my page, rendered on the company's own domain:
 
-<figure><img src="/assets/images/posts/s3-presigned-upload/04.png" alt="The uploaded HTML page rendered on images.redacted.com" loading="lazy"><figcaption>Attacker-controlled HTML served from the first-party image domain.</figcaption></figure>
+<figure><img src="/assets/images/posts/s3-presigned-upload/04.png" alt="The uploaded HTML page rendered on images.redacted.com" loading="lazy"><figcaption>My HTML, served from the company's image domain.</figcaption></figure>
 
-I kept the proof of concept to harmless HTML and a link. Because the object is served as a normal `text/html` document, a `<script>` tag would run in the `images.redacted.com` origin as well.
+I kept the PoC to plain HTML and a link. Since the file is served as a normal `text/html` page, a `<script>` tag would run on `images.redacted.com` too.
 
-## 3. Security Impact
+## Why it matters
 
-- **Phishing on a trusted domain.** A fake login or OTP page on `images.redacted.com` comes with a valid TLS certificate and the company's name in the URL.
-- **Script execution on a company subdomain.** That script can be chained further if cookies or CORS rules trust `*.redacted.com`.
-- **Free hosting for abuse.** The bucket can host malware or scam pages, and the company pays for the storage and bandwidth.
+- Someone could put a fake login or OTP page on `images.redacted.com`. It has a valid certificate and the company's name in the URL, so people have little reason to doubt it.
+- Any script on that subdomain is a starting point for more, especially if cookies or CORS rules trust `*.redacted.com`.
+- The bucket can be used to host malware or scam pages for free, and the company pays for the storage and bandwidth.
 
-## 4. Remediation
+## How to fix it
 
-1. Require authentication and rate limiting on `/pre-signed-url`.
-2. Include `ContentType` in the signature and only allow `image/png` and `image/jpeg` on the server.
-3. Serve user uploads with `X-Content-Type-Options: nosniff`, ideally from a separate sandbox domain.
+1. Require login on `/pre-signed-url`, and add rate limiting.
+2. Put `ContentType` into the signature, and only allow `image/png` and `image/jpeg` on the server.
+3. Serve uploaded files with `X-Content-Type-Options: nosniff`, ideally from a separate domain just for user content.
 
-## Conclusion
+## Wrapping up
 
-Pre-signed URLs move uploads off the backend, but they also move the trust decision. Here the server would sign an upload for anyone, and the signature left `Content-Type` open, so a feature meant for support-ticket screenshots became anonymous HTML hosting on the company's image domain.
+Pre-signed URLs take the upload load off the backend, but the backend still has to decide who gets one and what they're allowed to upload. Here anyone could get one and upload anything, so a screenshot upload for support tickets turned into HTML hosting on the company's domain.
 
-When testing a similar flow, check two things: whether you can get a signed URL without being logged in, and what is listed in `X-Amz-SignedHeaders`. If `Content-Type` is missing, try uploading HTML.
-
-Thanks for reading.
+If you run into a similar flow, try two things: ask for a signed URL without logging in, and look at `X-Amz-SignedHeaders`. If `Content-Type` isn't there, try uploading HTML.
 {% endraw %}
