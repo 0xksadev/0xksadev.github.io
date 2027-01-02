@@ -21,6 +21,7 @@ During a mobile assessment of a healthcare Android app (called **redacted** here
 - One activity can be reached through a normal deep link, and a boolean extra makes it load **any URL** the caller sends. No root needed.
 - Another activity appends the user's **live session token and user ID** to the caller's URL before loading it. Whoever controls the URL receives a bearer token for the patient's account.
 - The same WebView also has file access enabled, so `file://` URLs inside the app sandbox render too.
+- Because the token travels in the URL, it is also written in plaintext to the WebView HTTP cache, and it was still there after the app had gone back to a guest session.
 
 Activity and extra names below are renamed; the logic is unchanged.
 
@@ -140,22 +141,53 @@ Because `setAllowFileAccess(true)` is set on API 30+, the same WebView renders f
 
 <figure><img src="/assets/images/posts/exported-webview-token-leak/03.png" alt="file:// page rendered inside the app's WebView with token and user ID appended" loading="lazy"><figcaption><code>file://</code> page from the app sandbox rendered in the WebView.</figcaption></figure>
 
+This is a hardening issue more than an exploit on its own: an attacker app cannot write files into the victim's sandbox (my PoC file was placed as root), and the settings needed to read other local files from a `file://` page (`setAllowFileAccessFromFileURLs` / `setAllowUniversalAccessFromFileURLs`) are not enabled.
+
 For comparison, `CheckupActivity` does not enable file access, and the same URL is refused:
 
 <figure><img src="/assets/images/posts/exported-webview-token-leak/04.png" alt="Control: another activity refuses the same file:// URL with ERR_ACCESS_DENIED" loading="lazy"><figcaption>Control test: <code>ERR_ACCESS_DENIED</code> where file access is off.</figcaption></figure>
 
-## 6. Security Impact
+## 6. The Token Also Lands in the WebView HTTP Cache
+
+Putting the token in the URL has a side effect: Chromium's disk cache stores the full request URL in plaintext. On the rooted test device, the app's data directory showed the usual layout, with the WebView cache under `cache/WebView/`. Note that the app in the screenshot is on the home screen as **"Hi Guest"**, with no logged-in account.
+
+<figure><img src="/assets/images/posts/exported-webview-token-leak/05.png" alt="Root shell in the app data directory; the app itself shows a guest session" loading="lazy"><figcaption>Root shell in the app's data directory, while the app shows a guest session (package name and app UI redacted).</figcaption></figure>
+
+Searching the cache files for JWTs still returned two tokens:
+
+```bash
+cd "/data/data/com.redacted.app/cache/WebView/Default/HTTP Cache/Cache_Data"
+strings * | grep -oE 'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+' | sort -u
+```
+
+Decoding the payloads gave the same user twice, with the user ID, phone number and patient ID inside, and no `jti`:
+
+```json
+{"user":{"userID":<redacted>,"phoneNumber":"<redacted>","patientId":"<redacted>"},"iat":1796961378,"exp":1805601378}
+{"user":{"userID":<redacted>,"phoneNumber":"<redacted>","patientId":"<redacted>"},"iat":1796307084,"exp":1804947084}
+```
+
+<figure><img src="/assets/images/posts/exported-webview-token-leak/06.png" alt="Two JWTs extracted from the WebView cache and their decoded payloads" loading="lazy"><figcaption>Two real session JWTs recovered from the WebView cache, with decoded payloads (tokens and PII redacted).</figcaption></figure>
+
+The two tokens were issued on 3 and 11 December and valid for 100 days each, until March 2027. In a separate read-only check earlier the same day, I called an API endpoint with each token: both returned `200 OK`, including the older one that had already been replaced by a newer token. I did not take a screenshot of that request.
+
+In the code, the logout and 401 handlers only clear the app's encrypted preferences. They never call `WebView.clearCache`, `CookieManager.removeAllCookies` or `WebStorage.deleteAllData`, and there is no server-side revoke call.
+
+To be precise about what this shows: reading the cache needs root or forensic access to the device, so this is not a remote attack. And I did not run the full "press Sign Out, then replay the token" test. What the evidence does show is that a live, long-lived token and patient identifiers sit in plaintext on disk after the app session is gone, and that older tokens stay valid on the server.
+
+## 7. Security Impact
 
 - **Account takeover.** Any app on the device can make the victim app send its bearer token and user ID to an attacker's server. The token gives access to the patient's appointments, lab results and prescriptions.
 - **Phishing inside a trusted app.** An attacker page runs with JavaScript inside the real app's screen and toolbar, which makes a fake login or payment form convincing.
-- **Sandbox file access.** With `file://` allowed, attacker content can be combined with local files in the app directory.
+- **Token left on disk.** Anyone with root or forensic access to the device can pull a session token that stays valid for up to 100 days, along with the patient's phone number and patient ID.
 
-## 7. Remediation
+## 8. Remediation
 
 1. Set `exported="false"` on activities that are only opened internally, or protect them with a signature-level permission.
 2. Never put the session token in a URL. Send it in a header or use a short-lived one-time ticket.
 3. Allowlist scheme and exact host before `loadUrl`, and do not let a caller-controlled flag like `is_detail` skip that check.
 4. Turn off `setAllowFileAccess` and the other file access settings in the WebView.
+5. On logout, clear the WebView cache, cookies and web storage, and revoke the token on the server.
 
 ## Conclusion
 
