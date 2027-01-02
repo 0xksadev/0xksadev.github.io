@@ -1,5 +1,7 @@
 ---
 title: "Error-Based SQL Injection via Registration Form"
+redirect_from:
+  - /blog/error-based-sql-injection-registration-form/
 excerpt: "One unvalidated field in a sign-up form leaked PostgreSQL errors. From the first single quote to enumerating databases and tables with sqlmap, and how to fix it."
 categories:
   - bug-bounty

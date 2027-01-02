@@ -94,6 +94,7 @@ paginate_path: /page:num/
 
 plugins:
   - jekyll-paginate
+  - jekyll-redirect-from
   - jekyll-sitemap
   - jekyll-gist
   - jekyll-feed
@@ -102,6 +103,7 @@ plugins:
 
 whitelist:
   - jekyll-paginate
+  - jekyll-redirect-from
   - jekyll-sitemap
   - jekyll-gist
   - jekyll-feed

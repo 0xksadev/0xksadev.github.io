@@ -1,5 +1,7 @@
 ---
 title: "Shift-Left Security with AI, or Fall Behind"
+redirect_from:
+  - /blog/shift-left-security-with-ai/
 excerpt: "Teams write code faster than ever, but security review still happens once, at the end. How I'd put an AI agent into each phase of a shift-left pipeline: the structure, the method, and three case studies from a Go fintech lab where every scanner passed and the bug was still there."
 categories:
   - product-security

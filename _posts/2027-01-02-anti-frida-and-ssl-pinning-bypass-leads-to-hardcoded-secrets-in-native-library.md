@@ -1,5 +1,7 @@
 ---
 title: "Anti-Frida and SSL Pinning Bypass Leads to Hardcoded Secrets in Native Library"
+redirect_from:
+  - /blog/anti-frida-ssl-pinning-bypass-hardcoded-secrets-native-library/
 date: 2027-01-02 10:00:00 +0700
 excerpt: "A telco Android app had PairIP, a commercial RASP SDK and certificate pinning. Frida in attach mode got past all of it, and the native library behind the app turned out to hold an OAuth client secret, request-signing keys and encryption keys in plain text."
 categories:

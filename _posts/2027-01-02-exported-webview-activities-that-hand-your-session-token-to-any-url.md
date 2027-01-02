@@ -1,5 +1,7 @@
 ---
 title: "Exported WebView Activities That Hand Your Session Token to Any URL"
+redirect_from:
+  - /blog/exported-webview-session-token-leak/
 date: 2027-01-02 09:00:00 +0700
 excerpt: "Three exported activities in a healthcare Android app loaded whatever URL another app sent them, and one of them added the user's session token to that URL first. The token also stayed in the WebView cache after the session ended."
 categories:

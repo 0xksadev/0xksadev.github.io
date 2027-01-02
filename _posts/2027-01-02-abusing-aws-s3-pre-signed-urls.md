@@ -1,5 +1,7 @@
 ---
 title: "Abusing AWS S3 Pre-Signed URLs"
+redirect_from:
+  - /blog/unauthenticated-s3-pre-signed-url-upload/
 excerpt: "An upload endpoint gave out S3 pre-signed PUT URLs to anyone, and Content-Type wasn't part of the signature. So I could host my own HTML on the company's image domain without an account."
 categories:
   - pentesting
