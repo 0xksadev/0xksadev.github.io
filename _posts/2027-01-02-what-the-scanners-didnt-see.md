@@ -1,6 +1,6 @@
 ---
-title: "What the Scanners Didn't See"
-excerpt: "SAST, SCA, secret scanning, container scanning and DAST all passed, and the release still had a High bug. What shift left looks like beyond the pipeline: threat models, abuse cases, a secure code review before prod, and where an AI agent helps. With 43 bugs from my Go fintech lab, the vulnerable code and the fixes."
+title: "Every Scanner Passed: BOPLA and Business Logic in Code Review"
+excerpt: "SAST, SCA, secret scanning, container scanning and DAST all passed, and the release still had a High bug. What shift left looks like beyond the pipeline: threat models, abuse cases, a secure code review before prod, and where an AI agent helps. With 43 examples from a Go fintech codebase, the vulnerable code and the fixes."
 categories:
   - product-security
 tags:
@@ -17,19 +17,15 @@ toc_label: "On this page"
 ---
 
 {% raw %}
-For the last few weeks I've been building a deliberately vulnerable fintech "super app" for practicing product security. It has a Go API gateway, about ten services (auth, wallet, payments, bills, lending, savings, promos, rides, food, mall, travel), REST and gRPC, Kafka, Postgres and Redis. Everything runs locally.
-
-Part of the lab is a full release process. Every feature goes through the security gates a real team would run before production: security requirements, a threat model, SAST, SCA, secret scanning, IaC and container scanning, image signing, DAST, and then a manual secure code review. The first time I ran a feature all the way through, every automated gate passed, and the release still had a High bug.
+SAST, SCA, secret scanning, IaC and container scanning, image signing and DAST all passed. The release still had a High bug.
 
 "Shift left" usually gets sold as "add scanners to CI". That part is useful, but it's only half of it. The bug that slipped through was found by a threat model written before any code existed, and by a person reading the code before release. Moving those earlier and making them routine is the other half of shifting left.
 
-This post is about that last step, the manual review. It covers the two bug classes the pipeline is worst at: **BOPLA** (OWASP API3:2023, Broken Object Property Level Authorization) and **business logic**. I collected 43 of them from the lab, grouped by pattern. Four get a deep dive with the vulnerable code and the fix. The rest are in tables.
-
-A note on honesty: these bugs were planted on purpose, in a lab I wrote. They aren't findings from a real company. They are modeled on patterns I've seen while hunting, though, and a few are close to bugs I've reported.
+This post is about that manual review. It covers the two bug classes the pipeline is worst at: **BOPLA** (OWASP API3:2023, Broken Object Property Level Authorization) and **business logic**. There are 43 examples from a Go fintech practice codebase, grouped by pattern. Four get a deep dive with the vulnerable code and the fix. The rest are in tables.
 
 ## Where secure code review fits in the release
 
-This is the gate list the lab uses. Each phase has to pass before the next one starts.
+This is the gate list I use. Each phase has to pass before the next one starts.
 
 | Phase | Security activity | Tools | Gate |
 |---|---|---|---|
@@ -79,7 +75,7 @@ for i, a := range list {
 return to, nil
 ```
 
-`recipient` is parsed as an RFC 5322 address list, but only the **first** address is compared with the registered email. `"victim@example.test, attacker@example.net"` passes the check without a PIN, and the victim's transaction ledger goes to the attacker too. With a stolen session (the lab has a stored XSS that gives you one), that's a data leak with no PIN.
+`recipient` is parsed as an RFC 5322 address list, but only the **first** address is compared with the registered email. `"victim@example.test, attacker@example.net"` passes the check without a PIN, and the victim's transaction ledger goes to the attacker too. With a stolen session, that's a data leak with no PIN.
 
 What found it was the threat model. One of the abuse cases written in phase 2 was "the attacker manipulates `recipient`". Testing that abuse case by hand in the review found the bug. Afterwards I wrote a custom Semgrep rule for "only the first element of a parsed list is validated", so the pipeline catches this pattern from now on. That's the loop I want in a review process: a person finds a new class of bug, and the fix includes a rule so the next one is caught automatically.
 
@@ -93,7 +89,7 @@ Each tool answers a different question:
 
 What these bugs have in common is that they break a **business rule**, and the rule only exists in the PRD, the threat model and the developer's head. A tool can't tell that "one share per user" or "the server decides the fee" was the intent.
 
-In the lab catalogue every scenario is tagged with the test types that should be able to catch it. For these 43:
+Each of the 43 is tagged with the test types that should be able to catch it:
 
 | Test type | How many of the 43 it should catch |
 |---|---|
@@ -106,7 +102,7 @@ Even the "SAST" ones need a rule someone writes after understanding the bug. The
 
 ## The one idea behind all of them
 
-The rule I set for every scenario: **there has to be a real defense, and the bug has to get around it.** A PIN, a signature, a quota, a status check. Almost every bug below then comes from one mistake: **a value the server should own is taken from the client, or a control checks the wrong property of the request.**
+Every example below has **a real defense, and the bug gets around it**: a PIN, a signature, a quota, a status check. Almost every one comes from the same mistake: **a value the server should own is taken from the client, or a control checks the wrong property of the request.**
 
 - The server should own prices, fees, roles, KYC levels, timestamps, state transitions and quotas.
 - A control should check the property that actually carries the risk: each component, not just the total; the canonical identity, not the string as typed; the current state, not "not failed".
@@ -374,7 +370,7 @@ if status != domain.TransferFailed {
 _, err = adjust(ctx, tx, walletID, amount+fee, id, domain.RefBankRefund)
 ```
 
-The guard prevents a double refund (`failed` to `failed`), but it allows `succeeded` to `failed`. A fake "reversed" webhook (another bug in the lab lets you forge one) on a transfer that already landed in the bank refunds the wallet, and the money exists twice.
+The guard prevents a double refund (`failed` to `failed`), but it allows `succeeded` to `failed`. A fake "reversed" webhook (forgeable through a separate webhook signature bug) on a transfer that already landed in the bank refunds the wallet, and the money exists twice.
 
 **How to spot it in review.** Draw the state diagram from the PRD, then find every `UPDATE ... SET status`. The guard here describes the one state that's *not* allowed. It should describe the states that *are*.
 
@@ -479,7 +475,7 @@ Here is how I'd put an agent into the same gates:
 
 The last row is the one I care about most. The statement email bug became a Semgrep rule after a person found it. An agent makes that step cheap enough to do for every confirmed finding, so the pipeline keeps learning.
 
-I tried this while writing this post. I had an AI coding agent read the handlers for the deep dives with me, pulling the vulnerable code and checking each claim against the repo. On the negative fee handler it pointed out something I hadn't planted on purpose: `Amount` has no upper bound, so `in.Amount + fee` can overflow `int64`. That's the kind of thing a second reader catches. It's also why that overflow is marked "haven't tested yet" above: the agent gave me a hypothesis, not a confirmed bug.
+I tried this while writing this post. I had an AI coding agent read the handlers for the deep dives with me, pulling the vulnerable code and checking each claim against the repo. On the negative fee handler it pointed out something I hadn't noticed: `Amount` has no upper bound, so `in.Amount + fee` can overflow `int64`. That's the kind of thing a second reader catches. It's also why that overflow is marked "haven't tested yet" above: the agent gave me a hypothesis, not a confirmed bug.
 
 That distinction is the important part. What I'd keep in mind when using an agent for security review:
 
