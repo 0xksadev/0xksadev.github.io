@@ -1,5 +1,5 @@
 ---
-title: "Abusing an Unauthenticated S3 Pre-Signed URL Endpoint to Host Arbitrary HTML"
+title: "Abusing AWS S3 Pre-Signed URLs"
 excerpt: "An upload endpoint handed out S3 pre-signed PUT URLs to anyone, and the signature did not cover Content-Type. The result: arbitrary HTML served from the company's own image subdomain, no account needed."
 categories:
   - pentesting
