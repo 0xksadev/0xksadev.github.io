@@ -57,13 +57,7 @@ body {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.greedy-nav .site-title {
-  font-family: $header-font-family;
-  font-weight: 700;
-  color: var(--ks-green);
-  text-transform: none;
-  letter-spacing: 0.04em;
-}
+.greedy-nav .site-title { display: none; }
 .greedy-nav .visible-links a::before { background: var(--ks-green); }
 .greedy-nav .hidden-links { background: var(--ks-surface); border-color: $border-color; }
 .greedy-nav .hidden-links a { color: $text-color; }
