@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" role="img" aria-label="Five-step method: write the rules down, draft abuse cases, review the change, prove it, turn it into a rule">
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #dbe3ec; }
+    .t { font-size: 20px; font-weight: 700; }
+    .s { font-size: 13px; fill: #8593a6; }
+    .n { font-size: 28px; font-weight: 800; fill: #2ef2a0; }
+    .h { font-size: 15px; font-weight: 700; }
+    .k { font-size: 12px; fill: #8593a6; }
+    .w { font-size: 11px; font-weight: 700; letter-spacing: .08em; }
+    .g { fill: #2ef2a0; }
+    .p { fill: #ff4d8d; }
+  </style>
+  <rect width="960" height="300" rx="14" fill="#0e1218"/>
+  <text x="32" y="44" class="t">The method, per change</text>
+  <text x="32" y="68" class="s">Each step names who leads it. The agent drafts and checks. People decide.</text>
+
+  <g>
+    <rect x="32"  y="92" width="164" height="172" rx="12" fill="#07090d" stroke="#1f2733"/>
+    <text x="48"  y="130" class="n">1</text>
+    <text x="48"  y="160" class="h">Write the rules</text>
+    <text x="48"  y="182" class="k">who owns each field,</text>
+    <text x="48"  y="198" class="k">which states may move</text>
+    <text x="48"  y="246" class="w p">PERSON</text>
+
+    <rect x="212" y="92" width="164" height="172" rx="12" fill="#07090d" stroke="#1f2733"/>
+    <text x="228" y="130" class="n">2</text>
+    <text x="228" y="160" class="h">Draft abuse cases</text>
+    <text x="228" y="182" class="k">from the requirement,</text>
+    <text x="228" y="198" class="k">before any code</text>
+    <text x="228" y="246" class="w g">AGENT → PERSON</text>
+
+    <rect x="392" y="92" width="164" height="172" rx="12" fill="#07090d" stroke="#1f2733"/>
+    <text x="408" y="130" class="n">3</text>
+    <text x="408" y="160" class="h">Review the change</text>
+    <text x="408" y="182" class="k">diff read against</text>
+    <text x="408" y="198" class="k">the rules and cases</text>
+    <text x="408" y="246" class="w g">AGENT</text>
+
+    <rect x="572" y="92" width="164" height="172" rx="12" fill="#07090d" stroke="#1f2733"/>
+    <text x="588" y="130" class="n">4</text>
+    <text x="588" y="160" class="h">Prove it</text>
+    <text x="588" y="182" class="k">a request that shows</text>
+    <text x="588" y="198" class="k">the bug on dev</text>
+    <text x="588" y="246" class="w g">AGENT → PERSON</text>
+
+    <rect x="752" y="92" width="176" height="172" rx="12" fill="#07090d" stroke="#2ef2a0" stroke-width="1.5"/>
+    <text x="768" y="130" class="n">5</text>
+    <text x="768" y="160" class="h">Make it a rule</text>
+    <text x="768" y="182" class="k">fix, regression test,</text>
+    <text x="768" y="198" class="k">and a Semgrep rule</text>
+    <text x="768" y="246" class="w g">AGENT → PERSON</text>
+  </g>
+  <g fill="#8593a6">
+    <polygon points="200,172 208,178 200,184"/><polygon points="380,172 388,178 380,184"/>
+    <polygon points="560,172 568,178 560,184"/><polygon points="740,172 748,178 740,184"/>
+  </g>
+</svg>

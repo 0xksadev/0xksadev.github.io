@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" role="img" aria-label="A shift-left release pipeline with eight phases, showing which are automated and which need people">
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #dbe3ec; }
+    .t { font-size: 20px; font-weight: 700; }
+    .s { font-size: 13px; fill: #8593a6; }
+    .n { font-size: 11px; font-weight: 700; letter-spacing: .08em; }
+    .h { font-size: 14px; font-weight: 700; }
+    .k { font-size: 12px; fill: #8593a6; }
+    .g { fill: #2ef2a0; }
+    .p { fill: #ff4d8d; }
+  </style>
+  <rect width="960" height="430" rx="14" fill="#0e1218"/>
+  <text x="32" y="44" class="t">A release, phase by phase</text>
+  <text x="32" y="68" class="s">Pink phases need a person. Green phases run on every change.</text>
+
+  <!-- phase boxes: x = 32 + i*114, width 100 -->
+  <g>
+    <rect x="32"  y="96" width="100" height="92" rx="10" fill="#07090d" stroke="#ff4d8d" stroke-width="1.5"/>
+    <text x="44"  y="118" class="n p">01</text><text x="44" y="142" class="h">Plan</text>
+    <text x="44"  y="164" class="k">requirements</text><text x="44" y="180" class="k">abuse cases</text>
+
+    <rect x="146" y="96" width="100" height="92" rx="10" fill="#07090d" stroke="#ff4d8d" stroke-width="1.5"/>
+    <text x="158" y="118" class="n p">02</text><text x="158" y="142" class="h">Design</text>
+    <text x="158" y="164" class="k">threat model</text><text x="158" y="180" class="k">boundaries</text>
+
+    <rect x="260" y="96" width="100" height="92" rx="10" fill="#07090d" stroke="#2ef2a0" stroke-width="1.5"/>
+    <text x="272" y="118" class="n g">03</text><text x="272" y="142" class="h">Code</text>
+    <text x="272" y="164" class="k">lint, unit tests</text><text x="272" y="180" class="k">secret scan</text>
+
+    <rect x="374" y="96" width="100" height="92" rx="10" fill="#07090d" stroke="#2ef2a0" stroke-width="1.5"/>
+    <text x="386" y="118" class="n g">04</text><text x="386" y="142" class="h">CI</text>
+    <text x="386" y="164" class="k">SAST, SCA</text><text x="386" y="180" class="k">IaC scan</text>
+
+    <rect x="488" y="96" width="100" height="92" rx="10" fill="#07090d" stroke="#2ef2a0" stroke-width="1.5"/>
+    <text x="500" y="118" class="n g">05</text><text x="500" y="142" class="h">Package</text>
+    <text x="500" y="164" class="k">image scan</text><text x="500" y="180" class="k">SBOM, sign</text>
+
+    <rect x="602" y="96" width="100" height="92" rx="10" fill="#07090d" stroke="#2ef2a0" stroke-width="1.5"/>
+    <text x="614" y="118" class="n g">06</text><text x="614" y="142" class="h">Test</text>
+    <text x="614" y="164" class="k">DAST</text><text x="614" y="180" class="k">API tests</text>
+
+    <rect x="716" y="96" width="100" height="92" rx="10" fill="#07090d" stroke="#ff4d8d" stroke-width="1.5"/>
+    <text x="728" y="118" class="n p">07</text><text x="728" y="142" class="h">Review</text>
+    <text x="728" y="164" class="k">secure code</text><text x="728" y="180" class="k">review</text>
+
+    <rect x="830" y="96" width="100" height="92" rx="10" fill="#07090d" stroke="#1f2733" stroke-width="1.5"/>
+    <text x="842" y="118" class="n">08</text><text x="842" y="142" class="h">Production</text>
+    <text x="842" y="164" class="k">monitoring</text><text x="842" y="180" class="k">incidents</text>
+  </g>
+
+  <!-- connectors -->
+  <g stroke="#1f2733" stroke-width="2">
+    <line x1="132" y1="142" x2="146" y2="142"/><line x1="246" y1="142" x2="260" y2="142"/>
+    <line x1="360" y1="142" x2="374" y2="142"/><line x1="474" y1="142" x2="488" y2="142"/>
+    <line x1="588" y1="142" x2="602" y2="142"/><line x1="702" y1="142" x2="716" y2="142"/>
+    <line x1="816" y1="142" x2="830" y2="142"/>
+  </g>
+
+  <!-- what happened to one feature -->
+  <text x="32" y="236" class="h">One feature, one bug</text>
+  <line x1="32" y1="250" x2="930" y2="250" stroke="#1f2733"/>
+
+  <circle cx="196" cy="282" r="7" fill="#ff4d8d"/>
+  <text x="158" y="312" class="k">abuse case written:</text>
+  <text x="158" y="328" class="k">"two recipients?"</text>
+
+  <rect x="260" y="272" width="442" height="20" rx="10" fill="rgba(46,242,160,.12)" stroke="#2ef2a0"/>
+  <text x="481" y="287" class="k g" text-anchor="middle">every automated gate: passed</text>
+  <text x="481" y="312" class="k" text-anchor="middle">one real image CVE caught and fixed, the logic bug not seen</text>
+
+  <circle cx="766" cy="282" r="7" fill="#ff4d8d"/>
+  <text x="728" y="312" class="k">abuse case tested:</text>
+  <text x="728" y="328" class="k">bug confirmed</text>
+
+  <!-- shift-left arrow -->
+  <line x1="900" y1="380" x2="60" y2="380" stroke="#2ef2a0" stroke-width="2"/>
+  <polygon points="48,380 64,372 64,388" fill="#2ef2a0"/>
+  <text x="80" y="404" class="k g">shift left: find it earlier, where a fix is a sentence in a document instead of a hotfix</text>
+</svg>
