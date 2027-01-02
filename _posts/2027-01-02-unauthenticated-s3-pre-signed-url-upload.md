@@ -103,28 +103,17 @@ Opening `https://images.redacted.com/<uuid>` in a browser rendered the page as H
 
 I kept the proof of concept to harmless HTML and a link. Because the object is served as a normal `text/html` document, a `<script>` tag would run in the `images.redacted.com` origin as well.
 
-## 3. Security Impact and Business Risk
+## 3. Security Impact
 
-Letting anonymous users upload and serve arbitrary HTML from production infrastructure creates several risks:
+- **Phishing on a trusted domain.** A fake login or OTP page on `images.redacted.com` comes with a valid TLS certificate and the company's name in the URL.
+- **Script execution on a company subdomain.** That script can be chained further if cookies or CORS rules trust `*.redacted.com`.
+- **Free hosting for abuse.** The bucket can host malware or scam pages, and the company pays for the storage and bandwidth.
 
-- **Phishing on a trusted domain.** An attacker can host a copy of the login or OTP page on `images.redacted.com`, with a valid TLS certificate and the company's name in the URL. Users and email filters have little reason to distrust it.
-- **Content spoofing and brand abuse.** Fake promotions, fake "account suspended" notices, or scam giveaways can be published under the brand and shared on social media or chat apps.
-- **Script execution on a company subdomain.** If any cookies are scoped to the parent domain without `HttpOnly`, or if other subdomains trust `*.redacted.com` in CORS or redirect allowlists, script running on `images.redacted.com` can be chained into something worse, such as session theft or open-redirect bypasses.
-- **Free hosting for malware and abuse.** The bucket can be used to stage malicious files or payloads without the attacker owning any infrastructure, and the storage and bandwidth bill goes to the company.
-- **Reputation damage.** Abuse reports, blocklisting of the image domain, or takedown requests would affect legitimate product images across the whole store.
+## 4. Remediation
 
-All of this requires no account, no user interaction to set up, and only two HTTP requests.
-
-## 4. Remediation and Hardening
-
-The fix needs to happen on the server, not in the browser:
-
-1. **Require authentication** on `/pre-signed-url` and tie each signed URL to a logged-in user (and ideally to an open support ticket). Add rate limiting per user and per IP.
-2. **Sign the Content-Type.** Pass `ContentType` when creating the `PutObject` pre-signed URL so it is included in `X-Amz-SignedHeaders`. A mismatched header then fails the signature check.
-3. **Allowlist types on the server.** Reject any `contentType` that is not `image/png` or `image/jpeg` before signing, instead of relying on the front-end regex.
-4. **Consider pre-signed POST with policy conditions.** S3 POST policies support `content-length-range` and `Content-Type` conditions, which enforce size and type at the storage layer.
-5. **Validate after upload.** Trigger a Lambda on `s3:ObjectCreated` to check magic bytes, re-encode images, and delete anything that is not a real image.
-6. **Serve user uploads safely.** Set `X-Content-Type-Options: nosniff`, force `Content-Disposition: attachment` for non-image types, and serve user-generated content from a separate sandbox domain rather than a subdomain of the main site.
+1. Require authentication and rate limiting on `/pre-signed-url`.
+2. Include `ContentType` in the signature and only allow `image/png` and `image/jpeg` on the server.
+3. Serve user uploads with `X-Content-Type-Options: nosniff`, ideally from a separate sandbox domain.
 
 ## Conclusion
 
