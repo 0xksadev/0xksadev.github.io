@@ -1,5 +1,5 @@
 ---
-title: "SAST, SCA, Secret Scanning and DAST All Passed. The Bug Still Shipped."
+title: "What Automated SAST, SCA and DAST Can't Catch"
 excerpt: "SAST, SCA, secret scanning, container scanning and DAST all passed, and the release still had a High bug. What shift left looks like beyond the pipeline: threat models, abuse cases, a secure code review before prod, and where an AI agent helps. With 43 examples from a Go fintech codebase, the vulnerable code and the fixes."
 categories:
   - product-security
