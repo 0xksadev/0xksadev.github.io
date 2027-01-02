@@ -36,7 +36,7 @@ In this scenario, an SQL Injection vulnerability was identified in the **registr
 
 <figure><img src="/assets/images/posts/ccaf7bbddd0b/04.png" alt="Picture 3" loading="lazy"><figcaption>Picture 3</figcaption></figure>
 
-3\. However, when I tried a payload like ‘+OR+’1'=’1 — +-, the response displayed:
+3\. However, when I tried a payload like ‘+OR+’1'=’1 -- +-, the response displayed:
 
 <figure><img src="/assets/images/posts/ccaf7bbddd0b/05.png" alt="Picture 4" loading="lazy"><figcaption>Picture 4</figcaption></figure>
 

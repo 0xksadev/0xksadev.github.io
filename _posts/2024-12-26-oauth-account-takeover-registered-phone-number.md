@@ -16,7 +16,7 @@ toc_label: "On this page"
 
 OAuth (Open Authorization) is a widely adopted open standard for authorization that allows third-party applications to access user resources without exposing their credentials. It provides a secure method for users to grant limited access to their data on one service to another service without sharing passwords. OAuth is commonly used in web applications and mobile apps, enabling users to authenticate with their accounts on platforms like Google, Facebook, or Twitter without needing to create new credentials for each service.
 
-Despite its widespread use, improper implementation of OAuth can introduce serious security vulnerabilities, particularly when combined with weak verification mechanisms. A common issue arises when OAuth is misconfigured, allowing attackers to bypass verification steps — such as phone number validation or OTP checks — which are typically implemented as part of the authentication process. These vulnerabilities can lead to account takeover (ATO), allowing malicious actors to access sensitive user data, perform fraudulent activities, or hijack accounts.
+Despite its widespread use, improper implementation of OAuth can introduce serious security vulnerabilities, particularly when combined with weak verification mechanisms. A common issue arises when OAuth is misconfigured, allowing attackers to bypass verification steps, such as phone number validation or OTP checks, which are typically implemented as part of the authentication process. These vulnerabilities can lead to account takeover (ATO), allowing malicious actors to access sensitive user data, perform fraudulent activities, or hijack accounts.
 
 Understanding and addressing these misconfigurations is crucial to securing OAuth-based authentication systems and protecting users from the growing threat of account takeover. Proper configuration, robust verification mechanisms, and strong multi-factor authentication are essential to mitigate these risks and maintain secure user access.
 
@@ -36,7 +36,7 @@ Some OAuth implementations do not strictly enforce validation during the verific
 
 ### Impact
 
-The impact of such vulnerabilities is significant. By bypassing critical verification steps, attackers can take control of user accounts without needing to know the credentials. This is particularly dangerous for sensitive accounts — such as email, financial services, or social media — where personal information, transactions, or sensitive communication may be exposed. For instance, an attacker exploiting these verification flaws could gain unauthorized access to a user’s account, change settings, steal personal information, or even engage in fraudulent activities. Without secure verification in place, these accounts become easy targets for takeover with minimal effort from attackers.
+The impact of such vulnerabilities is significant. By bypassing critical verification steps, attackers can take control of user accounts without needing to know the credentials. This is particularly dangerous for sensitive accounts (such as email, financial services, or social media) where personal information, transactions, or sensitive communication may be exposed. For instance, an attacker exploiting these verification flaws could gain unauthorized access to a user’s account, change settings, steal personal information, or even engage in fraudulent activities. Without secure verification in place, these accounts become easy targets for takeover with minimal effort from attackers.
 
 ### Discovery
 
